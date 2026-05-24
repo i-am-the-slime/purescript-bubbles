@@ -1,0 +1,23 @@
+package:
+  name: bubbles
+  dependencies:
+    - effect
+    - prelude
+    - functions
+    - tuples
+    - bubbletea
+    - lipgloss
+  build:
+    strict: true
+    pedantic_packages: true
+
+workspace:
+  package_set:
+    registry: 49.0.0
+  extra_packages:
+    bubbletea:
+      path: ../purescript-bubbletea
+    lipgloss:
+      path: ../purescript-lipgloss
+  backend:
+    cmd: echo "uses psgo backend"

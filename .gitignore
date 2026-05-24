@@ -1,0 +1,5 @@
+.spago/
+output/
+examples/*/output/
+examples/*/.spago/
+examples/*/spinner
