@@ -6,3 +6,4 @@ examples/*/spinner
 examples/*/textinput
 examples/*/viewport
 examples/*/table
+examples/*/filepicker

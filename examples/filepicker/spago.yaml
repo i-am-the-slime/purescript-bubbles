@@ -1,0 +1,28 @@
+package:
+  name: bubbles-filepicker-example
+  dependencies:
+    - effect
+    - prelude
+    - either
+    - maybe
+    - tuples
+    - bubbletea
+    - bubbles
+    - lipgloss
+  build:
+    strict: true
+
+workspace:
+  package_set:
+    registry: 49.0.0
+  extra_packages:
+    bubbletea:
+      path: ../../../purescript-bubbletea
+    bubbles:
+      path: ../..
+    lipgloss:
+      path: ../../../purescript-lipgloss
+  backend:
+    cmd: psgo
+    args:
+      - "--no-build"
