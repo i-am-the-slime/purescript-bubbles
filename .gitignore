@@ -4,3 +4,4 @@ examples/*/output/
 examples/*/.spago/
 examples/*/spinner
 examples/*/textinput
+examples/*/viewport
