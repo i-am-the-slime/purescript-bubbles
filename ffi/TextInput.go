@@ -3,6 +3,7 @@ package bubbles
 import (
 	"github.com/charmbracelet/bubbles/v2/textinput"
 	tea "github.com/charmbracelet/bubbletea/v2"
+	bt "github.com/i-am-the-slime/purescript-bubbletea/ffi"
 	. "github.com/purescript-native/go-runtime"
 )
 
@@ -44,6 +45,16 @@ func init() {
 	exports["updateImpl"] = func(msg_, t_ Any) Any {
 		t := t_.(textinput.Model)
 		newT, cmd := t.Update(msg_.(tea.Msg))
+		return Dict{"Tuple": true, "value0": newT, "value1": wrap(cmd)}
+	}
+
+	exports["handleSystemImpl"] = func(sys_, t_ Any) Any {
+		t := t_.(textinput.Model)
+		raw := bt.SysMsgRaw(sys_)
+		if raw == nil {
+			return Dict{"Tuple": true, "value0": t, "value1": tea.Cmd(nil)}
+		}
+		newT, cmd := t.Update(raw)
 		return Dict{"Tuple": true, "value0": newT, "value1": wrap(cmd)}
 	}
 

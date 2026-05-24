@@ -21,11 +21,16 @@ update model = case _ of
       newInput /\ cmd = TextInput.update im model.input
     in
       model { input = newInput } /\ map TextInputMsg cmd
-  Left (Tea.KeyPress key)
-    | Key.matches quit key -> model /\ Tea.quit
-    | Key.matches submit key ->
-        model { submitted = TextInput.value model.input } /\ Tea.none
-  _ -> model /\ Tea.none
+  Left sys -> case sys of
+    Tea.KeyPress key
+      | Key.matches quit key -> model /\ Tea.quit
+      | Key.matches submit key ->
+          model { submitted = TextInput.value model.input } /\ Tea.none
+    _ ->
+      let
+        newInput /\ cmd = TextInput.handleSystem sys model.input
+      in
+        model { input = newInput } /\ map TextInputMsg cmd
   where
   quit = Key.binding { runes: [ Tea.keyEsc ], texts: [ "ctrl+c" ] }
   submit = Key.binding { runes: [ Tea.keyEnter ], texts: [] }

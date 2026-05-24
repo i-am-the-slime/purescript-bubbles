@@ -4,6 +4,7 @@ module Bubbles.TextInput
   , Options
   , new
   , update
+  , handleSystem
   , view
   , value
   , focused
@@ -22,7 +23,7 @@ module Bubbles.TextInput
   , blink
   ) where
 
-import Bubbletea (Cmd)
+import Bubbletea (Cmd, SystemMsg)
 import Data.Function.Uncurried (Fn2, runFn2)
 import Data.Tuple.Nested (type (/\))
 import Effect (Effect)
@@ -54,6 +55,14 @@ foreign import updateImpl :: Fn2 Msg TextInput (TextInput /\ Cmd Msg)
 
 update :: Msg -> TextInput -> TextInput /\ Cmd Msg
 update = runFn2 updateImpl
+
+-- | Forward a `SystemMsg` (KeyPress, Paste, etc.) into the textinput's own
+-- | Update. Use this from your parent `update` for keys you don't intercept,
+-- | so the textinput sees typed characters and editing keys.
+foreign import handleSystemImpl :: Fn2 SystemMsg TextInput (TextInput /\ Cmd Msg)
+
+handleSystem :: SystemMsg -> TextInput -> TextInput /\ Cmd Msg
+handleSystem = runFn2 handleSystemImpl
 
 foreign import view :: TextInput -> String
 
