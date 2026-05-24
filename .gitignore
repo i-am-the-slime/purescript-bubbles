@@ -5,3 +5,4 @@ examples/*/.spago/
 examples/*/spinner
 examples/*/textinput
 examples/*/viewport
+examples/*/table
