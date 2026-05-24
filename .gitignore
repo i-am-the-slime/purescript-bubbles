@@ -3,3 +3,4 @@ output/
 examples/*/output/
 examples/*/.spago/
 examples/*/spinner
+examples/*/textinput
