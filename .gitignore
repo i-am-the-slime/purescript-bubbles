@@ -7,3 +7,10 @@ examples/*/textinput
 examples/*/viewport
 examples/*/table
 examples/*/filepicker
+examples/*/textarea
+examples/*/progress
+examples/*/paginator
+examples/*/stopwatch
+examples/*/timer
+examples/*/help
+examples/*/list
