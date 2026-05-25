@@ -24,11 +24,17 @@ module Bubbles.TextInput
   ) where
 
 import Bubbletea (Cmd, SystemMsg)
+import Bubbletea.Hookable (class Hookable)
 import Data.Function.Uncurried (Fn2, runFn2)
 import Data.Tuple.Nested (type (/\))
 import Effect (Effect)
 import Effect.Uncurried (EffectFn1, EffectFn2, runEffectFn1, runEffectFn2)
 import Prim.Row (class Union)
+
+instance Hookable TextInput Msg where
+  hookUpdate = update
+  hookHandleSystem = handleSystem
+  hookView = view
 
 foreign import data TextInput :: Type
 
