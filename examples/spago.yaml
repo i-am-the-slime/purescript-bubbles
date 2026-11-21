@@ -1,0 +1,28 @@
+package:
+  name: bubbles-examples
+  dependencies:
+    - arrays
+    - bubbles
+    - bubbletea
+    - datetime
+    - effect
+    - lipgloss
+    - maybe
+    - prelude
+    - strings
+    - tuples
+  test:
+    main: Test.Main
+    dependencies:
+      - aff
+      - spec
+workspace:
+  packageSet:
+    registry: 73.2.0
+  extraPackages:
+    bubbles:
+      path: ..
+    bubbletea:
+      path: ../../purescript-bubbletea
+    lipgloss:
+      path: ../../purescript-lipgloss
