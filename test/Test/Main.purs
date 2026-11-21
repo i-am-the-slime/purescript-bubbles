@@ -7,6 +7,7 @@ import Data.Newtype (un)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
+import Test.Bubbles.HelpSpec as HelpSpec
 import Test.Bubbles.PaginatorSpec as PaginatorSpec
 import Test.Bubbles.SpinnerSpec as SpinnerSpec
 import Test.Bubbles.TextInputSpec as TextInputSpec
@@ -28,3 +29,4 @@ specs = do
   SpinnerSpec.spec
   ViewportSpec.spec
   PaginatorSpec.spec
+  HelpSpec.spec
