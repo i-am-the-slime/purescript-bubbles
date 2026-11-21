@@ -72,16 +72,20 @@ new :: (Options -> Options) -> Textarea
 new configure = do
   let o = configure defaults
   newImpl o.placeholder o.prompt o.width o.height o.charLimit o.showLineNumbers o.focused
+foreign import newImpl :: String -> String -> Int -> Int -> Int -> Boolean -> Boolean -> Textarea
 
 update :: forall msg. Event msg -> Textarea -> Textarea /\ Cmd msg
 update event textarea = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) textarea
+foreign import updateImpl :: forall r. (Textarea -> NativeCmd -> r) -> NativeMsg -> Textarea -> r
 
 view :: Textarea -> String
 view = viewImpl
+foreign import viewImpl :: Textarea -> String
 
 -- | Start the cursor blinking. Put it in your `init`.
 blink :: forall msg. Cmd msg
 blink = fromNative blinkImpl
+foreign import blinkImpl :: NativeCmd
 
 -- | A text area as a hook. It gets every event.
 useTextarea :: (Options -> Options) -> Hooks (State Textarea)
@@ -91,104 +95,99 @@ useTextarea configure = do
 
 value :: Textarea -> String
 value = valueImpl
+foreign import valueImpl :: Textarea -> String
 
 -- | Replace the text; the cursor goes to the end.
 setValue :: String -> Textarea -> Textarea
 setValue = setValueImpl
+foreign import setValueImpl :: String -> Textarea -> Textarea
 
 -- | Type this at the cursor.
 insertString :: String -> Textarea -> Textarea
 insertString = insertStringImpl
+foreign import insertStringImpl :: String -> Textarea -> Textarea
 
 focused :: Textarea -> Boolean
 focused = focusedImpl
+foreign import focusedImpl :: Textarea -> Boolean
 
 -- | Take the keyboard; the command starts the cursor blinking.
 focus :: forall msg. Textarea -> Textarea /\ Cmd msg
 focus textarea = focusImpl (\next cmd -> next /\ fromNative cmd) textarea
+foreign import focusImpl :: forall r. (Textarea -> NativeCmd -> r) -> Textarea -> r
 
 blur :: Textarea -> Textarea
 blur = blurImpl
+foreign import blurImpl :: Textarea -> Textarea
 
 -- | Empty it.
 reset :: Textarea -> Textarea
 reset = resetImpl
+foreign import resetImpl :: Textarea -> Textarea
 
 -- | The cursor's line, from `0`.
 line :: Textarea -> Int
 line = lineImpl
+foreign import lineImpl :: Textarea -> Int
 
 -- | The cursor's column, from `0`.
 column :: Textarea -> Int
 column = columnImpl
+foreign import columnImpl :: Textarea -> Int
 
 lineCount :: Textarea -> Int
 lineCount = lineCountImpl
+foreign import lineCountImpl :: Textarea -> Int
 
 -- | How many characters there are, counting line breaks.
 length :: Textarea -> Int
 length = lengthImpl
+foreign import lengthImpl :: Textarea -> Int
 
 -- | To the start of the line.
 cursorStart :: Textarea -> Textarea
 cursorStart = cursorStartImpl
+foreign import cursorStartImpl :: Textarea -> Textarea
 
 -- | To the end of the line.
 cursorEnd :: Textarea -> Textarea
 cursorEnd = cursorEndImpl
+foreign import cursorEndImpl :: Textarea -> Textarea
 
 cursorUp :: Textarea -> Textarea
 cursorUp = cursorUpImpl
+foreign import cursorUpImpl :: Textarea -> Textarea
 
 cursorDown :: Textarea -> Textarea
 cursorDown = cursorDownImpl
+foreign import cursorDownImpl :: Textarea -> Textarea
 
 setCursorColumn :: Int -> Textarea -> Textarea
 setCursorColumn = setCursorColumnImpl
+foreign import setCursorColumnImpl :: Int -> Textarea -> Textarea
 
 -- | To the very start of the text.
 moveToBegin :: Textarea -> Textarea
 moveToBegin = moveToBeginImpl
+foreign import moveToBeginImpl :: Textarea -> Textarea
 
 -- | To the very end of the text.
 moveToEnd :: Textarea -> Textarea
 moveToEnd = moveToEndImpl
+foreign import moveToEndImpl :: Textarea -> Textarea
 
 width :: Textarea -> Int
 width = widthImpl
+foreign import widthImpl :: Textarea -> Int
 
 setWidth :: Int -> Textarea -> Textarea
 setWidth = setWidthImpl
+foreign import setWidthImpl :: Int -> Textarea -> Textarea
 
 height :: Textarea -> Int
 height = heightImpl
+foreign import heightImpl :: Textarea -> Int
 
 setHeight :: Int -> Textarea -> Textarea
 setHeight = setHeightImpl
-
-foreign import newImpl :: String -> String -> Int -> Int -> Int -> Boolean -> Boolean -> Textarea
-foreign import updateImpl :: forall r. (Textarea -> NativeCmd -> r) -> NativeMsg -> Textarea -> r
-foreign import viewImpl :: Textarea -> String
-foreign import blinkImpl :: NativeCmd
-foreign import valueImpl :: Textarea -> String
-foreign import setValueImpl :: String -> Textarea -> Textarea
-foreign import insertStringImpl :: String -> Textarea -> Textarea
-foreign import focusedImpl :: Textarea -> Boolean
-foreign import focusImpl :: forall r. (Textarea -> NativeCmd -> r) -> Textarea -> r
-foreign import blurImpl :: Textarea -> Textarea
-foreign import resetImpl :: Textarea -> Textarea
-foreign import lineImpl :: Textarea -> Int
-foreign import columnImpl :: Textarea -> Int
-foreign import lineCountImpl :: Textarea -> Int
-foreign import lengthImpl :: Textarea -> Int
-foreign import cursorStartImpl :: Textarea -> Textarea
-foreign import cursorEndImpl :: Textarea -> Textarea
-foreign import cursorUpImpl :: Textarea -> Textarea
-foreign import cursorDownImpl :: Textarea -> Textarea
-foreign import setCursorColumnImpl :: Int -> Textarea -> Textarea
-foreign import moveToBeginImpl :: Textarea -> Textarea
-foreign import moveToEndImpl :: Textarea -> Textarea
-foreign import widthImpl :: Textarea -> Int
-foreign import setWidthImpl :: Int -> Textarea -> Textarea
-foreign import heightImpl :: Textarea -> Int
 foreign import setHeightImpl :: Int -> Textarea -> Textarea

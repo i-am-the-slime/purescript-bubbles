@@ -38,17 +38,21 @@ new :: (Options -> Options) -> Timer
 new configure = do
   let options = configure { timeout: Milliseconds 60000.0, interval: Milliseconds 1000.0 }
   newImpl (un Milliseconds options.timeout) (un Milliseconds options.interval)
+foreign import newImpl :: Number -> Number -> Timer
 
 -- | Start ticking. A new timer counts as running, but it needs this to move.
 init :: forall msg. Timer -> Cmd msg
 init timer = fromNative (initImpl timer)
+foreign import initImpl :: Timer -> NativeCmd
 
 update :: forall msg. Event msg -> Timer -> Timer /\ Cmd msg
 update event timer = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) timer
+foreign import updateImpl :: forall r. (Timer -> NativeCmd -> r) -> NativeMsg -> Timer -> r
 
 -- | The time left, like `9.5s`.
 view :: Timer -> String
 view = viewImpl
+foreign import viewImpl :: Timer -> String
 
 -- | A timer that runs from the start.
 useTimer :: (Options -> Options) -> Hooks (State Timer)
@@ -60,30 +64,25 @@ useTimer configure = do
 -- | Resume. Does nothing once it's timed out.
 start :: forall msg. Timer -> Cmd msg
 start timer = fromNative (startImpl timer)
+foreign import startImpl :: Timer -> NativeCmd
 
 -- | Pause.
 stop :: forall msg. Timer -> Cmd msg
 stop timer = fromNative (stopImpl timer)
+foreign import stopImpl :: Timer -> NativeCmd
 
 toggle :: forall msg. Timer -> Cmd msg
 toggle timer = fromNative (toggleImpl timer)
+foreign import toggleImpl :: Timer -> NativeCmd
 
 running :: Timer -> Boolean
 running = runningImpl
+foreign import runningImpl :: Timer -> Boolean
 
 timedout :: Timer -> Boolean
 timedout = timedoutImpl
+foreign import timedoutImpl :: Timer -> Boolean
 
 remaining :: Timer -> Milliseconds
 remaining timer = Milliseconds (remainingImpl timer)
-
-foreign import newImpl :: Number -> Number -> Timer
-foreign import initImpl :: Timer -> NativeCmd
-foreign import updateImpl :: forall r. (Timer -> NativeCmd -> r) -> NativeMsg -> Timer -> r
-foreign import viewImpl :: Timer -> String
-foreign import startImpl :: Timer -> NativeCmd
-foreign import stopImpl :: Timer -> NativeCmd
-foreign import toggleImpl :: Timer -> NativeCmd
-foreign import runningImpl :: Timer -> Boolean
-foreign import timedoutImpl :: Timer -> Boolean
 foreign import remainingImpl :: Timer -> Number

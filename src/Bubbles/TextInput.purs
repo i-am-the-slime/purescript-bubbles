@@ -64,62 +64,74 @@ new configure = do
   let options = configure defaults
   newImpl options.placeholder options.prompt options.charLimit options.width options.focused options.password options.suggestions
 
+foreign import newImpl :: String -> String -> Int -> Int -> Boolean -> Boolean -> Array String -> TextInput
+
 update :: forall msg. Event msg -> TextInput -> TextInput /\ Cmd msg
 update event input = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) input
 
+foreign import updateImpl :: forall r. (TextInput -> NativeCmd -> r) -> NativeMsg -> TextInput -> r
+
 view :: TextInput -> String
 view = viewImpl
+
+foreign import viewImpl :: TextInput -> String
 
 -- | Start the cursor blinking. Put it in your `init`.
 blink :: forall msg. Cmd msg
 blink = fromNative blinkImpl
 
+foreign import blinkImpl :: NativeCmd
+
 value :: TextInput -> String
 value = valueImpl
+
+foreign import valueImpl :: TextInput -> String
 
 setValue :: String -> TextInput -> TextInput
 setValue = setValueImpl
 
+foreign import setValueImpl :: String -> TextInput -> TextInput
+
 focused :: TextInput -> Boolean
 focused = focusedImpl
+
+foreign import focusedImpl :: TextInput -> Boolean
 
 -- | Take the keyboard; the command starts the cursor blinking.
 focus :: forall msg. TextInput -> TextInput /\ Cmd msg
 focus input = focusImpl (\next cmd -> next /\ fromNative cmd) input
 
+foreign import focusImpl :: forall r. (TextInput -> NativeCmd -> r) -> TextInput -> r
+
 blur :: TextInput -> TextInput
 blur = blurImpl
+
+foreign import blurImpl :: TextInput -> TextInput
 
 -- | Empty it.
 reset :: TextInput -> TextInput
 reset = resetImpl
 
+foreign import resetImpl :: TextInput -> TextInput
+
 -- | Where the cursor is, in characters.
 position :: TextInput -> Int
 position = positionImpl
 
+foreign import positionImpl :: TextInput -> Int
+
 setCursor :: Int -> TextInput -> TextInput
 setCursor = setCursorImpl
 
+foreign import setCursorImpl :: Int -> TextInput -> TextInput
+
 currentSuggestion :: TextInput -> String
 currentSuggestion = currentSuggestionImpl
+
+foreign import currentSuggestionImpl :: TextInput -> String
 
 -- | A text field as a hook. It gets every event.
 useTextInput :: (Options -> Options) -> Hooks (State TextInput)
 useTextInput configure = do
   useCommand blink
   useModel (new configure) update
-
-foreign import newImpl :: String -> String -> Int -> Int -> Boolean -> Boolean -> Array String -> TextInput
-foreign import updateImpl :: forall r. (TextInput -> NativeCmd -> r) -> NativeMsg -> TextInput -> r
-foreign import viewImpl :: TextInput -> String
-foreign import blinkImpl :: NativeCmd
-foreign import valueImpl :: TextInput -> String
-foreign import setValueImpl :: String -> TextInput -> TextInput
-foreign import focusedImpl :: TextInput -> Boolean
-foreign import focusImpl :: forall r. (TextInput -> NativeCmd -> r) -> TextInput -> r
-foreign import blurImpl :: TextInput -> TextInput
-foreign import resetImpl :: TextInput -> TextInput
-foreign import positionImpl :: TextInput -> Int
-foreign import setCursorImpl :: Int -> TextInput -> TextInput
-foreign import currentSuggestionImpl :: TextInput -> String

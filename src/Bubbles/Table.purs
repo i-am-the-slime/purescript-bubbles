@@ -87,12 +87,15 @@ new :: (Options -> Options) -> Table
 new configure = do
   let o = configure defaults
   newImpl (map _.title o.columns) (map _.width o.columns) o.rows o.width o.height o.focused o.headerStyle o.cellStyle o.selectedStyle
+foreign import newImpl :: Array String -> Array Int -> Array Row -> Int -> Int -> Boolean -> Style -> Style -> Style -> Table
 
 update :: forall msg. Event msg -> Table -> Table /\ Cmd msg
 update event table = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) table
+foreign import updateImpl :: forall r. (Table -> NativeCmd -> r) -> NativeMsg -> Table -> r
 
 view :: Table -> String
 view = viewImpl
+foreign import viewImpl :: Table -> String
 
 -- | A table as a hook. It gets every event.
 useTable :: (Options -> Options) -> Hooks (State Table)
@@ -101,59 +104,78 @@ useTable configure = useModel (new configure) update
 -- | `Nothing` when there are no rows.
 selectedRow :: Table -> Maybe Row
 selectedRow = selectedRowImpl Nothing Just
+foreign import selectedRowImpl :: forall r. r -> (Row -> r) -> Table -> r
 
 -- | The selected row's index.
 cursor :: Table -> Int
 cursor = cursorImpl
+foreign import cursorImpl :: Table -> Int
 
 setCursor :: Int -> Table -> Table
 setCursor = setCursorImpl
+foreign import setCursorImpl :: Int -> Table -> Table
 
 rows :: Table -> Array Row
 rows = rowsImpl
+foreign import rowsImpl :: Table -> Array Row
 
 setRows :: Array Row -> Table -> Table
 setRows = setRowsImpl
+foreign import setRowsImpl :: Array Row -> Table -> Table
 
 columns :: Table -> Array Column
 columns table = zipWith { title: _, width: _ } (columnTitlesImpl table) (columnWidthsImpl table)
+foreign import columnTitlesImpl :: Table -> Array String
+foreign import columnWidthsImpl :: Table -> Array Int
 
 setColumns :: Array Column -> Table -> Table
 setColumns cs = setColumnsImpl (map _.title cs) (map _.width cs)
+foreign import setColumnsImpl :: Array String -> Array Int -> Table -> Table
 
 focused :: Table -> Boolean
 focused = focusedImpl
+foreign import focusedImpl :: Table -> Boolean
 
 focus :: Table -> Table
 focus = focusImpl
+foreign import focusImpl :: Table -> Table
 
 blur :: Table -> Table
 blur = blurImpl
+foreign import blurImpl :: Table -> Table
 
 -- | Move the selection up this many rows.
 moveUp :: Int -> Table -> Table
 moveUp = moveUpImpl
+foreign import moveUpImpl :: Int -> Table -> Table
 
 moveDown :: Int -> Table -> Table
 moveDown = moveDownImpl
+foreign import moveDownImpl :: Int -> Table -> Table
 
 gotoTop :: Table -> Table
 gotoTop = gotoTopImpl
+foreign import gotoTopImpl :: Table -> Table
 
 gotoBottom :: Table -> Table
 gotoBottom = gotoBottomImpl
+foreign import gotoBottomImpl :: Table -> Table
 
 width :: Table -> Int
 width = widthImpl
+foreign import widthImpl :: Table -> Int
 
 setWidth :: Int -> Table -> Table
 setWidth = setWidthImpl
+foreign import setWidthImpl :: Int -> Table -> Table
 
 height :: Table -> Int
 height = heightImpl
+foreign import heightImpl :: Table -> Int
 
 setHeight :: Int -> Table -> Table
 setHeight = setHeightImpl
+foreign import setHeightImpl :: Int -> Table -> Table
 
 -- | Bold, with a space either side.
 foreign import defaultHeaderStyle :: Style
@@ -161,26 +183,3 @@ foreign import defaultHeaderStyle :: Style
 foreign import defaultCellStyle :: Style
 -- | Bold and pink.
 foreign import defaultSelectedStyle :: Style
-
-foreign import newImpl :: Array String -> Array Int -> Array Row -> Int -> Int -> Boolean -> Style -> Style -> Style -> Table
-foreign import updateImpl :: forall r. (Table -> NativeCmd -> r) -> NativeMsg -> Table -> r
-foreign import viewImpl :: Table -> String
-foreign import selectedRowImpl :: forall r. r -> (Row -> r) -> Table -> r
-foreign import cursorImpl :: Table -> Int
-foreign import setCursorImpl :: Int -> Table -> Table
-foreign import rowsImpl :: Table -> Array Row
-foreign import setRowsImpl :: Array Row -> Table -> Table
-foreign import columnTitlesImpl :: Table -> Array String
-foreign import columnWidthsImpl :: Table -> Array Int
-foreign import setColumnsImpl :: Array String -> Array Int -> Table -> Table
-foreign import focusedImpl :: Table -> Boolean
-foreign import focusImpl :: Table -> Table
-foreign import blurImpl :: Table -> Table
-foreign import moveUpImpl :: Int -> Table -> Table
-foreign import moveDownImpl :: Int -> Table -> Table
-foreign import gotoTopImpl :: Table -> Table
-foreign import gotoBottomImpl :: Table -> Table
-foreign import widthImpl :: Table -> Int
-foreign import setWidthImpl :: Int -> Table -> Table
-foreign import heightImpl :: Table -> Int
-foreign import setHeightImpl :: Int -> Table -> Table

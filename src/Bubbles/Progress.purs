@@ -64,17 +64,21 @@ new :: (Options -> Options) -> Progress
 new configure = do
   let o = configure defaults
   newImpl o.width o.colors o.scaled o.showPercentage o.full o.empty o.frequency o.damping
+foreign import newImpl :: Int -> Array Color -> Boolean -> Boolean -> String -> String -> Number -> Number -> Progress
 
 update :: forall msg. Event msg -> Progress -> Progress /\ Cmd msg
 update event progress = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) progress
+foreign import updateImpl :: forall r. (Progress -> NativeCmd -> r) -> NativeMsg -> Progress -> r
 
 -- | The bar where the animation has got to.
 view :: Progress -> String
 view = viewImpl
+foreign import viewImpl :: Progress -> String
 
 -- | The bar at this percentage, from `0.0` to `1.0`, without animating.
 viewAs :: Number -> Progress -> String
 viewAs = viewAsImpl
+foreign import viewAsImpl :: Number -> Progress -> String
 
 -- | A progress bar as a hook. It gets every event, so it animates.
 useProgress :: (Options -> Options) -> Hooks (State Progress)
@@ -83,10 +87,12 @@ useProgress configure = useModel (new configure) update
 -- | Where it's going, from `0.0` to `1.0`.
 percent :: Progress -> Number
 percent = percentImpl
+foreign import percentImpl :: Progress -> Number
 
 -- | Animate to this percentage.
 setPercent :: forall msg. Number -> Progress -> Progress /\ Cmd msg
 setPercent target progress = setPercentImpl (\next cmd -> next /\ fromNative cmd) target progress
+foreign import setPercentImpl :: forall r. (Progress -> NativeCmd -> r) -> Number -> Progress -> r
 
 incrPercent :: forall msg. Number -> Progress -> Progress /\ Cmd msg
 incrPercent by progress = setPercent (percent progress + by) progress
@@ -97,19 +103,12 @@ decrPercent by progress = setPercent (percent progress - by) progress
 -- | Whether it's still on its way.
 animating :: Progress -> Boolean
 animating = animatingImpl
+foreign import animatingImpl :: Progress -> Boolean
 
 width :: Progress -> Int
 width = widthImpl
+foreign import widthImpl :: Progress -> Int
 
 setWidth :: Int -> Progress -> Progress
 setWidth = setWidthImpl
-
-foreign import newImpl :: Int -> Array Color -> Boolean -> Boolean -> String -> String -> Number -> Number -> Progress
-foreign import updateImpl :: forall r. (Progress -> NativeCmd -> r) -> NativeMsg -> Progress -> r
-foreign import viewImpl :: Progress -> String
-foreign import viewAsImpl :: Number -> Progress -> String
-foreign import percentImpl :: Progress -> Number
-foreign import setPercentImpl :: forall r. (Progress -> NativeCmd -> r) -> Number -> Progress -> r
-foreign import animatingImpl :: Progress -> Boolean
-foreign import widthImpl :: Progress -> Int
 foreign import setWidthImpl :: Int -> Progress -> Progress

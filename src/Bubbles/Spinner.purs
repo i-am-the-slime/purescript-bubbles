@@ -42,15 +42,23 @@ new configure = do
   let options = configure { frames: line, style: newStyle }
   newImpl options.frames options.style
 
+foreign import newImpl :: Frames -> Style -> Spinner
+
 -- | Start spinning.
 tick :: forall msg. Spinner -> Cmd msg
 tick spinner = fromNative (tickImpl spinner)
 
+foreign import tickImpl :: Spinner -> NativeCmd
+
 update :: forall msg. Event msg -> Spinner -> Spinner /\ Cmd msg
 update event spinner = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) spinner
 
+foreign import updateImpl :: forall r. (Spinner -> NativeCmd -> r) -> NativeMsg -> Spinner -> r
+
 view :: Spinner -> String
 view = viewImpl
+
+foreign import viewImpl :: Spinner -> String
 
 -- | A spinner that spins from the start.
 useSpinner :: (Options -> Options) -> Hooks (State Spinner)
@@ -74,8 +82,3 @@ foreign import monkey :: Frames
 foreign import meter :: Frames
 foreign import hamburger :: Frames
 foreign import ellipsis :: Frames
-
-foreign import newImpl :: Frames -> Style -> Spinner
-foreign import tickImpl :: Spinner -> NativeCmd
-foreign import updateImpl :: forall r. (Spinner -> NativeCmd -> r) -> NativeMsg -> Spinner -> r
-foreign import viewImpl :: Spinner -> String
