@@ -9,6 +9,7 @@ import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
 import Test.Bubbles.HelpSpec as HelpSpec
 import Test.Bubbles.PaginatorSpec as PaginatorSpec
+import Test.Bubbles.ProgressSpec as ProgressSpec
 import Test.Bubbles.SpinnerSpec as SpinnerSpec
 import Test.Bubbles.StopwatchSpec as StopwatchSpec
 import Test.Bubbles.TextInputSpec as TextInputSpec
@@ -34,3 +35,4 @@ specs = do
   HelpSpec.spec
   StopwatchSpec.spec
   TimerSpec.spec
+  ProgressSpec.spec
