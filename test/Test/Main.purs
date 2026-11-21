@@ -13,6 +13,7 @@ import Test.Bubbles.ProgressSpec as ProgressSpec
 import Test.Bubbles.SpinnerSpec as SpinnerSpec
 import Test.Bubbles.StopwatchSpec as StopwatchSpec
 import Test.Bubbles.TableSpec as TableSpec
+import Test.Bubbles.TextareaSpec as TextareaSpec
 import Test.Bubbles.TextInputSpec as TextInputSpec
 import Test.Bubbles.TimerSpec as TimerSpec
 import Test.Bubbles.ViewportSpec as ViewportSpec
@@ -38,3 +39,4 @@ specs = do
   TimerSpec.spec
   ProgressSpec.spec
   TableSpec.spec
+  TextareaSpec.spec
