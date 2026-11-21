@@ -8,6 +8,7 @@ import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
 import Test.Bubbles.HelpSpec as HelpSpec
+import Test.Bubbles.ListSpec as ListSpec
 import Test.Bubbles.PaginatorSpec as PaginatorSpec
 import Test.Bubbles.ProgressSpec as ProgressSpec
 import Test.Bubbles.SpinnerSpec as SpinnerSpec
@@ -40,3 +41,4 @@ specs = do
   ProgressSpec.spec
   TableSpec.spec
   TextareaSpec.spec
+  ListSpec.spec
