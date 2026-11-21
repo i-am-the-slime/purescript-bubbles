@@ -33,7 +33,7 @@ view model = Tea.defaultView (" " <> Spinner.view model.spinner <> "  loading…
 
 main :: Effect Unit
 main = do
-  let style = L.newStyle # L.foreground (L.color "205")
+  let style = L.newStyle # L.foreground (L.color (Hex "205"))
   spinner <- Spinner.new { spinner: Spinner.dot, style }
   program <- Tea.newProgram
     { init: { spinner } /\ map SpinnerMsg (Spinner.tick spinner)
