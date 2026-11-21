@@ -9,6 +9,7 @@ import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
 import Test.Bubbles.SpinnerSpec as SpinnerSpec
 import Test.Bubbles.TextInputSpec as TextInputSpec
+import Test.Bubbles.ViewportSpec as ViewportSpec
 import Test.Exit (exit)
 import Test.Spec (Spec)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -24,3 +25,4 @@ specs :: Spec Unit
 specs = do
   TextInputSpec.spec
   SpinnerSpec.spec
+  ViewportSpec.spec
