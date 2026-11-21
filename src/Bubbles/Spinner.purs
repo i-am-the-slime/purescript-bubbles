@@ -1,7 +1,17 @@
+-- | Something to look at while you wait.
+-- |
+-- |     spinner = Spinner.new _ { frames = Spinner.dot, style = L.newStyle # L.foreground C.dolly }
+-- |
+-- | Start it with `Spinner.tick spinner` in your `init`, and hand it every event.
 module Bubbles.Spinner
   ( Spinner
-  , Msg
-  , Definition
+  , Options
+  , new
+  , tick
+  , update
+  , view
+  , useSpinner
+  , Frames
   , line
   , dot
   , miniDot
@@ -14,55 +24,58 @@ module Bubbles.Spinner
   , meter
   , hamburger
   , ellipsis
-  , Options
-  , new
-  , tick
-  , update
-  , view
   ) where
 
-import Bubbletea (Cmd)
-import Data.Function.Uncurried (Fn2, runFn2)
-import Data.Tuple.Nested (type (/\))
-import Effect (Effect)
-import Effect.Uncurried (EffectFn1, runEffectFn1)
-import Lipgloss (Style)
-import Prim.Row (class Union)
+import Prelude
+
+import Bubbletea (Cmd, Event, NativeCmd, NativeMsg, fromNative, toNative)
+import Bubbletea.Hooks (Hooks, State, useCommand, useModel)
+import Data.Tuple.Nested (type (/\), (/\))
+import Lipgloss (Style, newStyle)
 
 foreign import data Spinner :: Type
 
--- | Spinner's own message type. Opaque from PureScript; parents wrap it in
--- | their own variant (e.g. `data AppMsg = SpinnerMsg Spinner.Msg | …`) and
--- | use `map SpinnerMsg` on the returned `Cmd` to glue everything together.
-foreign import data Msg :: Type
+type Options = { frames :: Frames, style :: Style }
 
-foreign import data Definition :: Type
+new :: (Options -> Options) -> Spinner
+new configure = do
+  let options = configure { frames: line, style: newStyle }
+  newImpl options.frames options.style
 
-foreign import line :: Definition
-foreign import dot :: Definition
-foreign import miniDot :: Definition
-foreign import jump :: Definition
-foreign import pulse :: Definition
-foreign import points :: Definition
-foreign import globe :: Definition
-foreign import moon :: Definition
-foreign import monkey :: Definition
-foreign import meter :: Definition
-foreign import hamburger :: Definition
-foreign import ellipsis :: Definition
+-- | Start spinning.
+tick :: forall msg. Spinner -> Cmd msg
+tick spinner = fromNative (tickImpl spinner)
 
-type Options = (spinner :: Definition, style :: Style)
+update :: forall msg. Event msg -> Spinner -> Spinner /\ Cmd msg
+update event spinner = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) spinner
 
-foreign import newImpl :: forall r. EffectFn1 { | r } Spinner
+view :: Spinner -> String
+view = viewImpl
 
-new :: forall r r_. Union r r_ Options => { | r } -> Effect Spinner
-new = runEffectFn1 newImpl
+-- | A spinner that spins from the start.
+useSpinner :: (Options -> Options) -> Hooks (State Spinner)
+useSpinner configure = do
+  let spinner = new configure
+  useCommand (tick spinner)
+  useModel spinner update
 
-foreign import tick :: Spinner -> Cmd Msg
+-- | The animation.
+foreign import data Frames :: Type
 
-foreign import updateImpl :: Fn2 Msg Spinner (Spinner /\ Cmd Msg)
+foreign import line :: Frames
+foreign import dot :: Frames
+foreign import miniDot :: Frames
+foreign import jump :: Frames
+foreign import pulse :: Frames
+foreign import points :: Frames
+foreign import globe :: Frames
+foreign import moon :: Frames
+foreign import monkey :: Frames
+foreign import meter :: Frames
+foreign import hamburger :: Frames
+foreign import ellipsis :: Frames
 
-update :: Msg -> Spinner -> Spinner /\ Cmd Msg
-update = runFn2 updateImpl
-
-foreign import view :: Spinner -> String
+foreign import newImpl :: Frames -> Style -> Spinner
+foreign import tickImpl :: Spinner -> NativeCmd
+foreign import updateImpl :: forall r. (Spinner -> NativeCmd -> r) -> NativeMsg -> Spinner -> r
+foreign import viewImpl :: Spinner -> String

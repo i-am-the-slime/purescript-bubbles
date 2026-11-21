@@ -1,23 +1,27 @@
 package:
   name: bubbles
+  description: Bubbles components for Bubble Tea, for PureScript compiled to Go with Iris
   dependencies:
-    - effect
-    - prelude
-    - functions
-    - tuples
+    - arrays
     - bubbletea
+    - datetime
     - lipgloss
-  build:
-    strict: true
-    pedantic_packages: true
-
+    - maybe
+    - newtype
+    - prelude
+    - tuples
+  test:
+    main: Test.Main
+    dependencies:
+      - aff
+      - effect
+      - spec
+      - strings
 workspace:
-  package_set:
-    registry: 49.0.0
-  extra_packages:
+  packageSet:
+    registry: 73.2.0
+  extraPackages:
     bubbletea:
       path: ../purescript-bubbletea
     lipgloss:
       path: ../purescript-lipgloss
-  backend:
-    cmd: echo "uses psgo backend"

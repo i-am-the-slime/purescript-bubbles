@@ -1,132 +1,125 @@
+-- | A one-line text field.
+-- |
+-- |     input = TextInput.new _ { placeholder = "Pikachu", focused = true }
+-- |
+-- | In `update`, hand it the events you don't handle yourself:
+-- |
+-- |     _ -> do
+-- |       let input /\ cmd = TextInput.update event model.input
+-- |       model { input = input } /\ cmd
 module Bubbles.TextInput
   ( TextInput
-  , Msg
   , Options
   , new
   , update
-  , handleSystem
   , view
+  , blink
   , value
+  , setValue
   , focused
-  , position
   , focus
   , blur
   , reset
-  , setValue
-  , setWidth
+  , position
   , setCursor
-  , cursorStart
-  , cursorEnd
-  , setSuggestions
   , currentSuggestion
-  , availableSuggestions
-  , blink
+  , useTextInput
   ) where
 
-import Bubbletea (Cmd, SystemMsg)
-import Bubbletea.Hookable (class Hookable)
-import Data.Function.Uncurried (Fn2, runFn2)
-import Data.Tuple.Nested (type (/\))
-import Effect (Effect)
-import Effect.Uncurried (EffectFn1, EffectFn2, runEffectFn1, runEffectFn2)
-import Prim.Row (class Union)
+import Prelude
 
-instance Hookable TextInput Msg where
-  hookUpdate = update
-  hookHandleSystem = handleSystem
-  hookView = view
+import Bubbletea (Cmd, Event, NativeCmd, NativeMsg, fromNative, toNative)
+import Bubbletea.Hooks (Hooks, State, useCommand, useModel)
+import Data.Tuple.Nested (type (/\), (/\))
 
 foreign import data TextInput :: Type
 
--- | TextInput's own message type. Opaque from PureScript; parents wrap it in
--- | their own variant (e.g. `data AppMsg = TextInputMsg TextInput.Msg | …`).
-foreign import data Msg :: Type
-
 type Options =
-  ( placeholder :: String
+  { placeholder :: String
   , prompt :: String
+  -- | `0` for no limit.
   , charLimit :: Int
+  -- | `0` to grow with the text.
   , width :: Int
-  , autofocus :: Boolean
-  , showSuggestions :: Boolean
+  , focused :: Boolean
+  -- | Show `*` for every character.
+  , password :: Boolean
+  -- | Completions to offer while typing: tab accepts one.
   , suggestions :: Array String
-  )
+  }
 
-foreign import newImpl :: forall r. EffectFn1 { | r } TextInput
+defaults :: Options
+defaults =
+  { placeholder: ""
+  , prompt: "> "
+  , charLimit: 0
+  , width: 0
+  , focused: false
+  , password: false
+  , suggestions: []
+  }
 
-new :: forall r r_. Union r r_ Options => { | r } -> Effect TextInput
-new = runEffectFn1 newImpl
+new :: (Options -> Options) -> TextInput
+new configure = do
+  let options = configure defaults
+  newImpl options.placeholder options.prompt options.charLimit options.width options.focused options.password options.suggestions
 
-foreign import updateImpl :: Fn2 Msg TextInput (TextInput /\ Cmd Msg)
+update :: forall msg. Event msg -> TextInput -> TextInput /\ Cmd msg
+update event input = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) input
 
-update :: Msg -> TextInput -> TextInput /\ Cmd Msg
-update = runFn2 updateImpl
+view :: TextInput -> String
+view = viewImpl
 
--- | Forward a `SystemMsg` (KeyPress, Paste, etc.) into the textinput's own
--- | Update. Use this from your parent `update` for keys you don't intercept,
--- | so the textinput sees typed characters and editing keys.
-foreign import handleSystemImpl :: Fn2 SystemMsg TextInput (TextInput /\ Cmd Msg)
+-- | Start the cursor blinking. Put it in your `init`.
+blink :: forall msg. Cmd msg
+blink = fromNative blinkImpl
 
-handleSystem :: SystemMsg -> TextInput -> TextInput /\ Cmd Msg
-handleSystem = runFn2 handleSystemImpl
+value :: TextInput -> String
+value = valueImpl
 
-foreign import view :: TextInput -> String
+setValue :: String -> TextInput -> TextInput
+setValue = setValueImpl
 
-foreign import value :: TextInput -> String
+focused :: TextInput -> Boolean
+focused = focusedImpl
 
-foreign import focused :: TextInput -> Boolean
+-- | Take the keyboard; the command starts the cursor blinking.
+focus :: forall msg. TextInput -> TextInput /\ Cmd msg
+focus input = focusImpl (\next cmd -> next /\ fromNative cmd) input
 
-foreign import position :: TextInput -> Int
+blur :: TextInput -> TextInput
+blur = blurImpl
 
-foreign import currentSuggestion :: TextInput -> String
+-- | Empty it.
+reset :: TextInput -> TextInput
+reset = resetImpl
 
-foreign import availableSuggestions :: TextInput -> Array String
+-- | Where the cursor is, in characters.
+position :: TextInput -> Int
+position = positionImpl
 
-foreign import focusImpl :: EffectFn1 TextInput (TextInput /\ Cmd Msg)
+setCursor :: Int -> TextInput -> TextInput
+setCursor = setCursorImpl
 
-focus :: TextInput -> Effect (TextInput /\ Cmd Msg)
-focus = runEffectFn1 focusImpl
+currentSuggestion :: TextInput -> String
+currentSuggestion = currentSuggestionImpl
 
-foreign import blurImpl :: EffectFn1 TextInput TextInput
+-- | A text field as a hook. It gets every event.
+useTextInput :: (Options -> Options) -> Hooks (State TextInput)
+useTextInput configure = do
+  useCommand blink
+  useModel (new configure) update
 
-blur :: TextInput -> Effect TextInput
-blur = runEffectFn1 blurImpl
-
-foreign import resetImpl :: EffectFn1 TextInput TextInput
-
-reset :: TextInput -> Effect TextInput
-reset = runEffectFn1 resetImpl
-
-foreign import setValueImpl :: EffectFn2 String TextInput TextInput
-
-setValue :: String -> TextInput -> Effect TextInput
-setValue = runEffectFn2 setValueImpl
-
-foreign import setWidthImpl :: EffectFn2 Int TextInput TextInput
-
-setWidth :: Int -> TextInput -> Effect TextInput
-setWidth = runEffectFn2 setWidthImpl
-
-foreign import setCursorImpl :: EffectFn2 Int TextInput TextInput
-
-setCursor :: Int -> TextInput -> Effect TextInput
-setCursor = runEffectFn2 setCursorImpl
-
-foreign import cursorStartImpl :: EffectFn1 TextInput TextInput
-
-cursorStart :: TextInput -> Effect TextInput
-cursorStart = runEffectFn1 cursorStartImpl
-
-foreign import cursorEndImpl :: EffectFn1 TextInput TextInput
-
-cursorEnd :: TextInput -> Effect TextInput
-cursorEnd = runEffectFn1 cursorEndImpl
-
-foreign import setSuggestionsImpl :: EffectFn2 (Array String) TextInput TextInput
-
-setSuggestions :: Array String -> TextInput -> Effect TextInput
-setSuggestions = runEffectFn2 setSuggestionsImpl
-
--- | Initial cursor-blink command. Send this from `init` to start the cursor
--- | blinking before the user has typed anything.
-foreign import blink :: Cmd Msg
+foreign import newImpl :: String -> String -> Int -> Int -> Boolean -> Boolean -> Array String -> TextInput
+foreign import updateImpl :: forall r. (TextInput -> NativeCmd -> r) -> NativeMsg -> TextInput -> r
+foreign import viewImpl :: TextInput -> String
+foreign import blinkImpl :: NativeCmd
+foreign import valueImpl :: TextInput -> String
+foreign import setValueImpl :: String -> TextInput -> TextInput
+foreign import focusedImpl :: TextInput -> Boolean
+foreign import focusImpl :: forall r. (TextInput -> NativeCmd -> r) -> TextInput -> r
+foreign import blurImpl :: TextInput -> TextInput
+foreign import resetImpl :: TextInput -> TextInput
+foreign import positionImpl :: TextInput -> Int
+foreign import setCursorImpl :: Int -> TextInput -> TextInput
+foreign import currentSuggestionImpl :: TextInput -> String
