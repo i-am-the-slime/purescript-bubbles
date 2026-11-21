@@ -7,6 +7,7 @@ import Data.Newtype (un)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
+import Test.Bubbles.FilePickerSpec as FilePickerSpec
 import Test.Bubbles.HelpSpec as HelpSpec
 import Test.Bubbles.ListSpec as ListSpec
 import Test.Bubbles.PaginatorSpec as PaginatorSpec
@@ -42,3 +43,4 @@ specs = do
   TableSpec.spec
   TextareaSpec.spec
   ListSpec.spec
+  FilePickerSpec.spec
