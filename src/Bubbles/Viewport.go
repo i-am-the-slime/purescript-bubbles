@@ -28,9 +28,9 @@ func UpdateImpl(msg tea.Msg, v viewport.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(v viewport.Model) string { return v.View() }
+var ViewImpl = Viewport.View
 
-func ContentImpl(v viewport.Model) string { return v.GetContent() }
+var ContentImpl = Viewport.GetContent
 
 func SetContentImpl(content string, v viewport.Model) viewport.Model {
 	v.SetContent(content)
@@ -114,8 +114,11 @@ func GotoBottomImpl(v viewport.Model) viewport.Model {
 	return v
 }
 
-func AtTopImpl(v viewport.Model) bool             { return v.AtTop() }
-func AtBottomImpl(v viewport.Model) bool          { return v.AtBottom() }
-func ScrollPercentImpl(v viewport.Model) float64  { return v.ScrollPercent() }
+var AtTopImpl = Viewport.AtTop
+
+var AtBottomImpl = Viewport.AtBottom
+
+var ScrollPercentImpl = Viewport.ScrollPercent
+
 func TotalLineCountImpl(v viewport.Model) int32   { return int32(v.TotalLineCount()) }
 func VisibleLineCountImpl(v viewport.Model) int32 { return int32(v.VisibleLineCount()) }

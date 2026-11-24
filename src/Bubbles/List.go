@@ -53,7 +53,7 @@ func UpdateImpl(msg tea.Msg, l list.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(l list.Model) string { return l.View() }
+var ViewImpl = List.View
 
 func SelectedItemImpl[R any](nothing R, just func(string) func(string) R, l list.Model) R {
 	selected, ok := l.SelectedItem().(item)
@@ -137,9 +137,11 @@ func SetTitleImpl(title string, l list.Model) list.Model {
 	return l
 }
 
-func SettingFilterImpl(l list.Model) bool { return l.SettingFilter() }
-func IsFilteredImpl(l list.Model) bool    { return l.IsFiltered() }
-func FilterValueImpl(l list.Model) string { return l.FilterValue() }
+var SettingFilterImpl = List.SettingFilter
+
+var IsFilteredImpl = List.IsFiltered
+
+var FilterValueImpl = List.FilterValue
 
 func ResetFilterImpl(l list.Model) list.Model {
 	l.ResetFilter()

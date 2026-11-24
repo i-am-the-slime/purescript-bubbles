@@ -26,14 +26,17 @@ func UpdateImpl(msg tea.Msg, s stopwatch.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(s stopwatch.Model) string { return s.View() }
+var ViewImpl = Stopwatch.View
 
-func StartImpl(s stopwatch.Model) tea.Cmd  { return s.Start() }
-func StopImpl(s stopwatch.Model) tea.Cmd   { return s.Stop() }
-func ToggleImpl(s stopwatch.Model) tea.Cmd { return s.Toggle() }
-func ResetImpl(s stopwatch.Model) tea.Cmd  { return s.Reset() }
+var StartImpl = Stopwatch.Start
 
-func RunningImpl(s stopwatch.Model) bool { return s.Running() }
+var StopImpl = Stopwatch.Stop
+
+var ToggleImpl = Stopwatch.Toggle
+
+var ResetImpl = Stopwatch.Reset
+
+var RunningImpl = Stopwatch.Running
 
 func ElapsedImpl(s stopwatch.Model) float64 {
 	return float64(s.Elapsed()) / float64(time.Millisecond)

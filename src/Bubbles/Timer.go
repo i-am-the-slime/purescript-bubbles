@@ -13,7 +13,7 @@ func NewImpl(timeout, interval float64) timer.Model {
 	return timer.New(milliseconds(timeout), timer.WithInterval(milliseconds(interval)))
 }
 
-func InitImpl(t timer.Model) tea.Cmd { return t.Init() }
+var InitImpl = Timer.Init
 
 type Stepped struct {
 	Model timer.Model
@@ -28,14 +28,15 @@ func UpdateImpl(msg tea.Msg, t timer.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(t timer.Model) string { return t.View() }
+var ViewImpl = Timer.View
 
 func StartImpl(t timer.Model) tea.Cmd  { return t.Start() }
 func StopImpl(t timer.Model) tea.Cmd   { return t.Stop() }
 func ToggleImpl(t timer.Model) tea.Cmd { return t.Toggle() }
 
-func RunningImpl(t timer.Model) bool  { return t.Running() }
-func TimedoutImpl(t timer.Model) bool { return t.Timedout() }
+var RunningImpl = Timer.Running
+
+var TimedoutImpl = Timer.Timedout
 
 func RemainingImpl(t timer.Model) float64 {
 	return float64(t.Timeout) / float64(time.Millisecond)

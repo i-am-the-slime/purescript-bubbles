@@ -33,7 +33,7 @@ func UpdateImpl(msg tea.Msg, p paginator.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(p paginator.Model) string { return p.View() }
+var ViewImpl = Paginator.View
 
 func PageImpl(p paginator.Model) int32 { return int32(p.Page) }
 
@@ -65,8 +65,9 @@ func PrevPageImpl(p paginator.Model) paginator.Model {
 	return p
 }
 
-func OnFirstPageImpl(p paginator.Model) bool { return p.OnFirstPage() }
-func OnLastPageImpl(p paginator.Model) bool  { return p.OnLastPage() }
+var OnFirstPageImpl = Paginator.OnFirstPage
+
+var OnLastPageImpl = Paginator.OnLastPage
 
 func ItemsOnPageImpl(items int32, p paginator.Model) int32 { return int32(p.ItemsOnPage(int(items))) }
 

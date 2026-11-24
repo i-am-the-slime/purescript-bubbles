@@ -68,7 +68,7 @@ func UpdateImpl(msg tea.Msg, t table.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(t table.Model) string { return t.View() }
+var ViewImpl = Table.View
 
 func SelectedRowImpl[R any](nothing R, just func([]string) R, t table.Model) R {
 	row := t.SelectedRow()
@@ -122,7 +122,7 @@ func SetColumnsImpl(titles []string, widths []int32, t table.Model) table.Model 
 	return t
 }
 
-func FocusedImpl(t table.Model) bool { return t.Focused() }
+var FocusedImpl = Table.Focused
 
 func FocusImpl(t table.Model) table.Model {
 	t.Focus()

@@ -41,18 +41,18 @@ func UpdateImpl(msg tea.Msg, input textinput.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(input textinput.Model) string { return input.View() }
+var ViewImpl = TextInput.View
 
 var BlinkImpl tea.Cmd = textinput.Blink
 
-func ValueImpl(input textinput.Model) string { return input.Value() }
+var ValueImpl = TextInput.Value
 
 func SetValueImpl(text string, input textinput.Model) textinput.Model {
 	input.SetValue(text)
 	return input
 }
 
-func FocusedImpl(input textinput.Model) bool { return input.Focused() }
+var FocusedImpl = TextInput.Focused
 
 func FocusImpl(input textinput.Model) Stepped {
 	cmd := input.Focus()

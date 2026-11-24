@@ -34,11 +34,11 @@ func UpdateImpl(msg tea.Msg, t textarea.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(t textarea.Model) string { return t.View() }
+var ViewImpl = Textarea.View
 
 var BlinkImpl tea.Cmd = textarea.Blink
 
-func ValueImpl(t textarea.Model) string { return t.Value() }
+var ValueImpl = Textarea.Value
 
 func SetValueImpl(text string, t textarea.Model) textarea.Model {
 	t.SetValue(text)
@@ -50,7 +50,7 @@ func InsertStringImpl(text string, t textarea.Model) textarea.Model {
 	return t
 }
 
-func FocusedImpl(t textarea.Model) bool { return t.Focused() }
+var FocusedImpl = Textarea.Focused
 
 func FocusImpl(t textarea.Model) Stepped {
 	cmd := t.Focus()

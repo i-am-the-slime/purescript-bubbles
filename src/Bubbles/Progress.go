@@ -43,11 +43,11 @@ func UpdateImpl(msg tea.Msg, p progress.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(p progress.Model) string { return p.View() }
+var ViewImpl = Progress.View
 
 func ViewAsImpl(percent float64, p progress.Model) string { return p.ViewAs(percent) }
 
-func PercentImpl(p progress.Model) float64 { return p.Percent() }
+var PercentImpl = Progress.Percent
 
 func SetPercentImpl(percent float64, p progress.Model) Stepped {
 	cmd := p.SetPercent(percent)

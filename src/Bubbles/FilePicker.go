@@ -26,7 +26,7 @@ func NewImpl(currentDirectory string, allowedTypes []string, fileAllowed, dirAll
 	return p
 }
 
-func InitImpl(p filepicker.Model) tea.Cmd { return p.Init() }
+var InitImpl = FilePicker.Init
 
 type Stepped struct {
 	Model filepicker.Model
@@ -41,7 +41,7 @@ func UpdateImpl(msg tea.Msg, p filepicker.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(p filepicker.Model) string { return p.View() }
+var ViewImpl = FilePicker.View
 
 func DidSelectFileImpl[R any](nothing R, just func(string) R, msg tea.Msg, p filepicker.Model) R {
 	if msg == nil {
@@ -83,8 +83,10 @@ func allowed(types []string, path string) bool {
 }
 
 func CurrentDirectoryImpl(p filepicker.Model) string { return p.CurrentDirectory }
-func HighlightedPathImpl(p filepicker.Model) string  { return p.HighlightedPath() }
-func HeightImpl(p filepicker.Model) int32            { return int32(p.Height()) }
+
+var HighlightedPathImpl = FilePicker.HighlightedPath
+
+func HeightImpl(p filepicker.Model) int32 { return int32(p.Height()) }
 
 func SetHeightImpl(height int32, p filepicker.Model) filepicker.Model {
 	p.AutoHeight = false

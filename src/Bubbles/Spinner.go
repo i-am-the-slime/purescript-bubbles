@@ -44,4 +44,4 @@ func UpdateImpl(msg tea.Msg, s spinner.Model) Stepped {
 	return Stepped{Model: next, Cmd: cmd}
 }
 
-func ViewImpl(s spinner.Model) string { return s.View() }
+var ViewImpl = Spinner.View
