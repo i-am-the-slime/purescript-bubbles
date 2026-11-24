@@ -20,12 +20,17 @@ func NewImpl(perPage, totalPages, itemCount int32, dots bool, activeDot, inactiv
 	return p
 }
 
-func UpdateImpl[R any](answer func(paginator.Model) func(tea.Cmd) R, msg tea.Msg, p paginator.Model) R {
+type Stepped struct {
+	Model paginator.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, p paginator.Model) Stepped {
 	if msg == nil {
-		return answer(p)(nil)
+		return Stepped{Model: p}
 	}
 	next, cmd := p.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(p paginator.Model) string { return p.View() }

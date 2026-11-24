@@ -21,12 +21,17 @@ func NewImpl(placeholder, prompt string, width, height, charLimit int32, showLin
 	return t
 }
 
-func UpdateImpl[R any](answer func(textarea.Model) func(tea.Cmd) R, msg tea.Msg, t textarea.Model) R {
+type Stepped struct {
+	Model textarea.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, t textarea.Model) Stepped {
 	if msg == nil {
-		return answer(t)(nil)
+		return Stepped{Model: t}
 	}
 	next, cmd := t.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(t textarea.Model) string { return t.View() }
@@ -47,9 +52,9 @@ func InsertStringImpl(text string, t textarea.Model) textarea.Model {
 
 func FocusedImpl(t textarea.Model) bool { return t.Focused() }
 
-func FocusImpl[R any](answer func(textarea.Model) func(tea.Cmd) R, t textarea.Model) R {
+func FocusImpl(t textarea.Model) Stepped {
 	cmd := t.Focus()
-	return answer(t)(cmd)
+	return Stepped{Model: t, Cmd: cmd}
 }
 
 func LineImpl(t textarea.Model) int32      { return int32(t.Line()) }

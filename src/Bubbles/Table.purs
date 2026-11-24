@@ -90,8 +90,14 @@ new configure = do
 foreign import newImpl :: Array String -> Array Int -> Array Row -> Int -> Int -> Boolean -> Style -> Style -> Style -> Table
 
 update :: forall msg. Event msg -> Table -> Table /\ Cmd msg
-update event table = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) table
-foreign import updateImpl :: forall r. (Table -> NativeCmd -> r) -> NativeMsg -> Table -> r
+update event table = updateImpl (toNative event) table # fromStepped
+foreign import updateImpl :: NativeMsg -> Table -> Stepped
+
+-- | The table after a step, and the command the step asks for.
+type Stepped = { model :: Table, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Table /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: Table -> String
 view = viewImpl

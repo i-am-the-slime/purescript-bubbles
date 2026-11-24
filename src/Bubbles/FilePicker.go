@@ -28,12 +28,17 @@ func NewImpl(currentDirectory string, allowedTypes []string, fileAllowed, dirAll
 
 func InitImpl(p filepicker.Model) tea.Cmd { return p.Init() }
 
-func UpdateImpl[R any](answer func(filepicker.Model) func(tea.Cmd) R, msg tea.Msg, p filepicker.Model) R {
+type Stepped struct {
+	Model filepicker.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, p filepicker.Model) Stepped {
 	if msg == nil {
-		return answer(p)(nil)
+		return Stepped{Model: p}
 	}
 	next, cmd := p.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(p filepicker.Model) string { return p.View() }

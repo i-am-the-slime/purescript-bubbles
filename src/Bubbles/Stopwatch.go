@@ -13,12 +13,17 @@ func NewImpl(interval float64) stopwatch.Model {
 	return stopwatch.New(stopwatch.WithInterval(milliseconds(interval)))
 }
 
-func UpdateImpl[R any](answer func(stopwatch.Model) func(tea.Cmd) R, msg tea.Msg, s stopwatch.Model) R {
+type Stepped struct {
+	Model stopwatch.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, s stopwatch.Model) Stepped {
 	if msg == nil {
-		return answer(s)(nil)
+		return Stepped{Model: s}
 	}
 	next, cmd := s.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(s stopwatch.Model) string { return s.View() }

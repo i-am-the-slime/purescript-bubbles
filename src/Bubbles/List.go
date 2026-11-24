@@ -40,12 +40,17 @@ func NewImpl(titles, descriptions []string, title string, width, height int32, s
 	return l
 }
 
-func UpdateImpl[R any](answer func(list.Model) func(tea.Cmd) R, msg tea.Msg, l list.Model) R {
+type Stepped struct {
+	Model list.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, l list.Model) Stepped {
 	if msg == nil {
-		return answer(l)(nil)
+		return Stepped{Model: l}
 	}
 	next, cmd := l.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(l list.Model) string { return l.View() }
@@ -110,14 +115,14 @@ func ItemDescriptionsImpl(l list.Model) []string    { return descriptionsOf(l.It
 func VisibleTitlesImpl(l list.Model) []string       { return titlesOf(l.VisibleItems()) }
 func VisibleDescriptionsImpl(l list.Model) []string { return descriptionsOf(l.VisibleItems()) }
 
-func SetItemsImpl[R any](answer func(list.Model) func(tea.Cmd) R, titles, descriptions []string, l list.Model) R {
+func SetItemsImpl(titles, descriptions []string, l list.Model) Stepped {
 	cmd := l.SetItems(toItems(titles, descriptions))
-	return answer(l)(cmd)
+	return Stepped{Model: l, Cmd: cmd}
 }
 
-func InsertItemImpl[R any](answer func(list.Model) func(tea.Cmd) R, index int32, title, description string, l list.Model) R {
+func InsertItemImpl(index int32, title, description string, l list.Model) Stepped {
 	cmd := l.InsertItem(int(index), item{title, description})
-	return answer(l)(cmd)
+	return Stepped{Model: l, Cmd: cmd}
 }
 
 func RemoveItemImpl(index int32, l list.Model) list.Model {
@@ -141,14 +146,14 @@ func ResetFilterImpl(l list.Model) list.Model {
 	return l
 }
 
-func NewStatusMessageImpl[R any](answer func(list.Model) func(tea.Cmd) R, message string, l list.Model) R {
+func NewStatusMessageImpl(message string, l list.Model) Stepped {
 	cmd := l.NewStatusMessage(message)
-	return answer(l)(cmd)
+	return Stepped{Model: l, Cmd: cmd}
 }
 
-func StartSpinnerImpl[R any](answer func(list.Model) func(tea.Cmd) R, l list.Model) R {
+func StartSpinnerImpl(l list.Model) Stepped {
 	cmd := l.StartSpinner()
-	return answer(l)(cmd)
+	return Stepped{Model: l, Cmd: cmd}
 }
 
 func StopSpinnerImpl(l list.Model) list.Model {

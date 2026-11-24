@@ -66,8 +66,14 @@ new configure = do
 foreign import newImpl :: Int -> Int -> String -> Boolean -> Boolean -> Viewport
 
 update :: forall msg. Event msg -> Viewport -> Viewport /\ Cmd msg
-update event viewport = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) viewport
-foreign import updateImpl :: forall r. (Viewport -> NativeCmd -> r) -> NativeMsg -> Viewport -> r
+update event viewport = updateImpl (toNative event) viewport # fromStepped
+foreign import updateImpl :: NativeMsg -> Viewport -> Stepped
+
+-- | The viewport after a step, and the command the step asks for.
+type Stepped = { model :: Viewport, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Viewport /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: Viewport -> String
 view = viewImpl

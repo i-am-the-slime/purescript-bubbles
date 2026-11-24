@@ -51,9 +51,15 @@ tick spinner = fromNative (tickImpl spinner)
 foreign import tickImpl :: Spinner -> NativeCmd
 
 update :: forall msg. Event msg -> Spinner -> Spinner /\ Cmd msg
-update event spinner = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) spinner
+update event spinner = updateImpl (toNative event) spinner # fromStepped
 
-foreign import updateImpl :: forall r. (Spinner -> NativeCmd -> r) -> NativeMsg -> Spinner -> r
+foreign import updateImpl :: NativeMsg -> Spinner -> Stepped
+
+-- | The spinner after a step, and the command the step asks for.
+type Stepped = { model :: Spinner, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Spinner /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: Spinner -> String
 view = viewImpl

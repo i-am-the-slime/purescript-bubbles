@@ -18,12 +18,17 @@ func NewImpl(width int32, showAll bool, shortSeparator, fullSeparator, ellipsis 
 	return h
 }
 
-func UpdateImpl[R any](answer func(help.Model) func(tea.Cmd) R, msg tea.Msg, h help.Model) R {
+type Stepped struct {
+	Model help.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, h help.Model) Stepped {
 	if msg == nil {
-		return answer(h)(nil)
+		return Stepped{Model: h}
 	}
 	next, cmd := h.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ShortViewImpl(keys [][]string, helpKeys, descs []string, h help.Model) string {

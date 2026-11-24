@@ -55,8 +55,14 @@ foreign import newImpl :: Int -> Boolean -> String -> String -> String -> Help
 
 -- | Help doesn't react to anything; this is here so it fits in like the others.
 update :: forall msg. Event msg -> Help -> Help /\ Cmd msg
-update event help = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) help
-foreign import updateImpl :: forall r. (Help -> NativeCmd -> r) -> NativeMsg -> Help -> r
+update event help = updateImpl (toNative event) help # fromStepped
+foreign import updateImpl :: NativeMsg -> Help -> Stepped
+
+-- | Help after a step, and the command the step asks for.
+type Stepped = { model :: Help, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Help /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 -- | The groups on one line, or as columns when `showAll` is on.
 view :: Array (Array Binding) -> Help -> String

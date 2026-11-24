@@ -31,12 +31,17 @@ func NewImpl(frames spinner.Spinner, style lipgloss.Style) spinner.Model {
 
 func TickImpl(s spinner.Model) tea.Cmd { return s.Tick }
 
-func UpdateImpl[R any](answer func(spinner.Model) func(tea.Cmd) R, msg tea.Msg, s spinner.Model) R {
+type Stepped struct {
+	Model spinner.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, s spinner.Model) Stepped {
 	if msg == nil {
-		return answer(s)(nil)
+		return Stepped{Model: s}
 	}
 	next, cmd := s.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(s spinner.Model) string { return s.View() }

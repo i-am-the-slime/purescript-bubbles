@@ -15,12 +15,17 @@ func NewImpl(timeout, interval float64) timer.Model {
 
 func InitImpl(t timer.Model) tea.Cmd { return t.Init() }
 
-func UpdateImpl[R any](answer func(timer.Model) func(tea.Cmd) R, msg tea.Msg, t timer.Model) R {
+type Stepped struct {
+	Model timer.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, t timer.Model) Stepped {
 	if msg == nil {
-		return answer(t)(nil)
+		return Stepped{Model: t}
 	}
 	next, cmd := t.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(t timer.Model) string { return t.View() }

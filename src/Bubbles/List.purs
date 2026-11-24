@@ -97,8 +97,8 @@ new configure = do
 foreign import newImpl :: Array String -> Array String -> String -> Int -> Int -> Boolean -> Boolean -> Boolean -> Boolean -> Boolean -> Boolean -> Boolean -> List
 
 update :: forall msg. Event msg -> List -> List /\ Cmd msg
-update event list = updateImpl answer (toNative event) list
-foreign import updateImpl :: forall r. (List -> NativeCmd -> r) -> NativeMsg -> List -> r
+update event list = updateImpl (toNative event) list # fromStepped
+foreign import updateImpl :: NativeMsg -> List -> Stepped
 
 view :: List -> String
 view = viewImpl
@@ -153,12 +153,12 @@ foreign import visibleDescriptionsImpl :: List -> Array String
 
 -- | Replace the items. If a filter is on, the command filters them again.
 setItems :: forall msg. Array Item -> List -> List /\ Cmd msg
-setItems replacement list = setItemsImpl answer (map _.title replacement) (map _.description replacement) list
-foreign import setItemsImpl :: forall r. (List -> NativeCmd -> r) -> Array String -> Array String -> List -> r
+setItems replacement list = setItemsImpl (map _.title replacement) (map _.description replacement) list # fromStepped
+foreign import setItemsImpl :: Array String -> Array String -> List -> Stepped
 
 insertItem :: forall msg. Int -> Item -> List -> List /\ Cmd msg
-insertItem at item list = insertItemImpl answer at item.title item.description list
-foreign import insertItemImpl :: forall r. (List -> NativeCmd -> r) -> Int -> String -> String -> List -> r
+insertItem at item list = insertItemImpl at item.title item.description list # fromStepped
+foreign import insertItemImpl :: Int -> String -> String -> List -> Stepped
 
 removeItem :: Int -> List -> List
 removeItem = removeItemImpl
@@ -192,13 +192,13 @@ foreign import resetFilterImpl :: List -> List
 
 -- | Show a message in the status bar for a second.
 newStatusMessage :: forall msg. String -> List -> List /\ Cmd msg
-newStatusMessage message list = newStatusMessageImpl answer message list
-foreign import newStatusMessageImpl :: forall r. (List -> NativeCmd -> r) -> String -> List -> r
+newStatusMessage message list = newStatusMessageImpl message list # fromStepped
+foreign import newStatusMessageImpl :: String -> List -> Stepped
 
 -- | Spin next to the title, like while loading more items.
 startSpinner :: forall msg. List -> List /\ Cmd msg
-startSpinner list = startSpinnerImpl answer list
-foreign import startSpinnerImpl :: forall r. (List -> NativeCmd -> r) -> List -> r
+startSpinner list = startSpinnerImpl list # fromStepped
+foreign import startSpinnerImpl :: List -> Stepped
 
 stopSpinner :: List -> List
 stopSpinner = stopSpinnerImpl
@@ -216,5 +216,8 @@ setSize :: Int -> Int -> List -> List
 setSize = setSizeImpl
 foreign import setSizeImpl :: Int -> Int -> List -> List
 
-answer :: forall msg. List -> NativeCmd -> List /\ Cmd msg
-answer next cmd = next /\ fromNative cmd
+-- | The list after a step, and the command the step asks for.
+type Stepped = { model :: List, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> List /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd

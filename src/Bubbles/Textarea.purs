@@ -75,8 +75,14 @@ new configure = do
 foreign import newImpl :: String -> String -> Int -> Int -> Int -> Boolean -> Boolean -> Textarea
 
 update :: forall msg. Event msg -> Textarea -> Textarea /\ Cmd msg
-update event textarea = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) textarea
-foreign import updateImpl :: forall r. (Textarea -> NativeCmd -> r) -> NativeMsg -> Textarea -> r
+update event textarea = updateImpl (toNative event) textarea # fromStepped
+foreign import updateImpl :: NativeMsg -> Textarea -> Stepped
+
+-- | The text area after a step, and the command the step asks for.
+type Stepped = { model :: Textarea, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Textarea /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: Textarea -> String
 view = viewImpl
@@ -113,8 +119,8 @@ foreign import focusedImpl :: Textarea -> Boolean
 
 -- | Take the keyboard; the command starts the cursor blinking.
 focus :: forall msg. Textarea -> Textarea /\ Cmd msg
-focus textarea = focusImpl (\next cmd -> next /\ fromNative cmd) textarea
-foreign import focusImpl :: forall r. (Textarea -> NativeCmd -> r) -> Textarea -> r
+focus textarea = focusImpl textarea # fromStepped
+foreign import focusImpl :: Textarea -> Stepped
 
 blur :: Textarea -> Textarea
 blur = blurImpl

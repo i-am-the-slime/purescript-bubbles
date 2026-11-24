@@ -62,8 +62,14 @@ new configure = do
 foreign import newImpl :: Int -> Int -> Int -> Boolean -> String -> String -> Paginator
 
 update :: forall msg. Event msg -> Paginator -> Paginator /\ Cmd msg
-update event paginator = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) paginator
-foreign import updateImpl :: forall r. (Paginator -> NativeCmd -> r) -> NativeMsg -> Paginator -> r
+update event paginator = updateImpl (toNative event) paginator # fromStepped
+foreign import updateImpl :: NativeMsg -> Paginator -> Stepped
+
+-- | The paginator after a step, and the command the step asks for.
+type Stepped = { model :: Paginator, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Paginator /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: Paginator -> String
 view = viewImpl

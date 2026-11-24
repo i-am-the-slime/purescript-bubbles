@@ -46,8 +46,14 @@ init timer = fromNative (initImpl timer)
 foreign import initImpl :: Timer -> NativeCmd
 
 update :: forall msg. Event msg -> Timer -> Timer /\ Cmd msg
-update event timer = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) timer
-foreign import updateImpl :: forall r. (Timer -> NativeCmd -> r) -> NativeMsg -> Timer -> r
+update event timer = updateImpl (toNative event) timer # fromStepped
+foreign import updateImpl :: NativeMsg -> Timer -> Stepped
+
+-- | The timer after a step, and the command the step asks for.
+type Stepped = { model :: Timer, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Timer /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 -- | The time left, like `9.5s`.
 view :: Timer -> String

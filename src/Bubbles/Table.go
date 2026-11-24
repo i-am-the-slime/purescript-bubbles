@@ -55,12 +55,17 @@ func toRows(rows [][]string) []table.Row {
 	return out
 }
 
-func UpdateImpl[R any](answer func(table.Model) func(tea.Cmd) R, msg tea.Msg, t table.Model) R {
+type Stepped struct {
+	Model table.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, t table.Model) Stepped {
 	if msg == nil {
-		return answer(t)(nil)
+		return Stepped{Model: t}
 	}
 	next, cmd := t.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(t table.Model) string { return t.View() }

@@ -67,8 +67,14 @@ new configure = do
 foreign import newImpl :: Int -> Array Color -> Boolean -> Boolean -> String -> String -> Number -> Number -> Progress
 
 update :: forall msg. Event msg -> Progress -> Progress /\ Cmd msg
-update event progress = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) progress
-foreign import updateImpl :: forall r. (Progress -> NativeCmd -> r) -> NativeMsg -> Progress -> r
+update event progress = updateImpl (toNative event) progress # fromStepped
+foreign import updateImpl :: NativeMsg -> Progress -> Stepped
+
+-- | The bar after a step, and the command the step asks for.
+type Stepped = { model :: Progress, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Progress /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 -- | The bar where the animation has got to.
 view :: Progress -> String
@@ -91,8 +97,8 @@ foreign import percentImpl :: Progress -> Number
 
 -- | Animate to this percentage.
 setPercent :: forall msg. Number -> Progress -> Progress /\ Cmd msg
-setPercent target progress = setPercentImpl (\next cmd -> next /\ fromNative cmd) target progress
-foreign import setPercentImpl :: forall r. (Progress -> NativeCmd -> r) -> Number -> Progress -> r
+setPercent target progress = setPercentImpl target progress # fromStepped
+foreign import setPercentImpl :: Number -> Progress -> Stepped
 
 incrPercent :: forall msg. Number -> Progress -> Progress /\ Cmd msg
 incrPercent by progress = setPercent (percent progress + by) progress

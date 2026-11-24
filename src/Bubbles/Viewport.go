@@ -15,12 +15,17 @@ func NewImpl(width, height int32, content string, softWrap, mouseWheel bool) vie
 	return v
 }
 
-func UpdateImpl[R any](answer func(viewport.Model) func(tea.Cmd) R, msg tea.Msg, v viewport.Model) R {
+type Stepped struct {
+	Model viewport.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, v viewport.Model) Stepped {
 	if msg == nil {
-		return answer(v)(nil)
+		return Stepped{Model: v}
 	}
 	next, cmd := v.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(v viewport.Model) string { return v.View() }

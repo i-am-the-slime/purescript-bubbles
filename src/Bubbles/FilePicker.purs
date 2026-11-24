@@ -73,8 +73,14 @@ init picker = fromNative (initImpl picker)
 foreign import initImpl :: FilePicker -> NativeCmd
 
 update :: forall msg. Event msg -> FilePicker -> FilePicker /\ Cmd msg
-update event picker = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) picker
-foreign import updateImpl :: forall r. (FilePicker -> NativeCmd -> r) -> NativeMsg -> FilePicker -> r
+update event picker = updateImpl (toNative event) picker # fromStepped
+foreign import updateImpl :: NativeMsg -> FilePicker -> Stepped
+
+-- | The picker after a step, and the command the step asks for.
+type Stepped = { model :: FilePicker, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> FilePicker /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: FilePicker -> String
 view = viewImpl

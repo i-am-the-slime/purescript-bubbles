@@ -30,12 +30,17 @@ func firstRune(s string, fallback rune) rune {
 	return fallback
 }
 
-func UpdateImpl[R any](answer func(progress.Model) func(tea.Cmd) R, msg tea.Msg, p progress.Model) R {
+type Stepped struct {
+	Model progress.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, p progress.Model) Stepped {
 	if msg == nil {
-		return answer(p)(nil)
+		return Stepped{Model: p}
 	}
 	next, cmd := p.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(p progress.Model) string { return p.View() }
@@ -44,9 +49,9 @@ func ViewAsImpl(percent float64, p progress.Model) string { return p.ViewAs(perc
 
 func PercentImpl(p progress.Model) float64 { return p.Percent() }
 
-func SetPercentImpl[R any](answer func(progress.Model) func(tea.Cmd) R, percent float64, p progress.Model) R {
+func SetPercentImpl(percent float64, p progress.Model) Stepped {
 	cmd := p.SetPercent(percent)
-	return answer(p)(cmd)
+	return Stepped{Model: p, Cmd: cmd}
 }
 
 func AnimatingImpl(p progress.Model) bool { return p.IsAnimating() }

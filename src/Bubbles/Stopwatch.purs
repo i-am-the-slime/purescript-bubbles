@@ -39,8 +39,14 @@ new configure = do
 foreign import newImpl :: Number -> Stopwatch
 
 update :: forall msg. Event msg -> Stopwatch -> Stopwatch /\ Cmd msg
-update event stopwatch = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) stopwatch
-foreign import updateImpl :: forall r. (Stopwatch -> NativeCmd -> r) -> NativeMsg -> Stopwatch -> r
+update event stopwatch = updateImpl (toNative event) stopwatch # fromStepped
+foreign import updateImpl :: NativeMsg -> Stopwatch -> Stepped
+
+-- | The stopwatch after a step, and the command the step asks for.
+type Stepped = { model :: Stopwatch, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> Stopwatch /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 -- | The time so far, like `1m2.3s`.
 view :: Stopwatch -> String
