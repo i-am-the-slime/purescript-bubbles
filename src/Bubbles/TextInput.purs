@@ -67,9 +67,15 @@ new configure = do
 foreign import newImpl :: String -> String -> Int -> Int -> Boolean -> Boolean -> Array String -> TextInput
 
 update :: forall msg. Event msg -> TextInput -> TextInput /\ Cmd msg
-update event input = updateImpl (\next cmd -> next /\ fromNative cmd) (toNative event) input
+update event input = updateImpl (toNative event) input # fromStepped
 
-foreign import updateImpl :: forall r. (TextInput -> NativeCmd -> r) -> NativeMsg -> TextInput -> r
+foreign import updateImpl :: NativeMsg -> TextInput -> Stepped
+
+-- | The field after a step, and the command the step asks for.
+type Stepped = { model :: TextInput, cmd :: NativeCmd }
+
+fromStepped :: forall msg. Stepped -> TextInput /\ Cmd msg
+fromStepped { model, cmd } = model /\ fromNative cmd
 
 view :: TextInput -> String
 view = viewImpl
@@ -99,9 +105,9 @@ foreign import focusedImpl :: TextInput -> Boolean
 
 -- | Take the keyboard; the command starts the cursor blinking.
 focus :: forall msg. TextInput -> TextInput /\ Cmd msg
-focus input = focusImpl (\next cmd -> next /\ fromNative cmd) input
+focus input = focusImpl input # fromStepped
 
-foreign import focusImpl :: forall r. (TextInput -> NativeCmd -> r) -> TextInput -> r
+foreign import focusImpl :: TextInput -> Stepped
 
 blur :: TextInput -> TextInput
 blur = blurImpl

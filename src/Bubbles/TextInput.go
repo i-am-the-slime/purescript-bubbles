@@ -28,12 +28,17 @@ func NewImpl(placeholder, prompt string, charLimit, width int32, focused, passwo
 	return input
 }
 
-func UpdateImpl[R any](answer func(textinput.Model) func(tea.Cmd) R, msg tea.Msg, input textinput.Model) R {
+type Stepped struct {
+	Model textinput.Model
+	Cmd   tea.Cmd
+}
+
+func UpdateImpl(msg tea.Msg, input textinput.Model) Stepped {
 	if msg == nil {
-		return answer(input)(nil)
+		return Stepped{Model: input}
 	}
 	next, cmd := input.Update(msg)
-	return answer(next)(cmd)
+	return Stepped{Model: next, Cmd: cmd}
 }
 
 func ViewImpl(input textinput.Model) string { return input.View() }
@@ -49,9 +54,9 @@ func SetValueImpl(text string, input textinput.Model) textinput.Model {
 
 func FocusedImpl(input textinput.Model) bool { return input.Focused() }
 
-func FocusImpl[R any](answer func(textinput.Model) func(tea.Cmd) R, input textinput.Model) R {
+func FocusImpl(input textinput.Model) Stepped {
 	cmd := input.Focus()
-	return answer(input)(cmd)
+	return Stepped{Model: input, Cmd: cmd}
 }
 
 func BlurImpl(input textinput.Model) textinput.Model {
