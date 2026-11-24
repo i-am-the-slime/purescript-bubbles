@@ -4,7 +4,7 @@ import Prelude
 
 import Bubbles.Progress as Progress
 import Bubbletea as Tea
-import Bubbletea.Hooks (Component, command, get, quit, render, runComponent, set, useKey, useTick)
+import Bubbletea.Hooks (Component, command, component, get, quit, render, runComponent, set, useKey, useTick)
 import Bubbletea.Key (KeyCode(..))
 import Data.Time.Duration (Milliseconds(..))
 import Data.Tuple.Nested ((/\))
@@ -14,8 +14,8 @@ import Lipgloss as L
 main :: Effect Unit
 main = runComponent app
 
-app :: Component
-app = do
+app :: Component Unit Void
+app = component \_ -> do
   bar <- Progress.useProgress _ { width = 50, colors = [ L.color "#FF7CCB", L.color "#FDFF8C" ] }
   useTick (Milliseconds 700.0) (advance bar)
   useKey [ Char 'q', Esc ] quit

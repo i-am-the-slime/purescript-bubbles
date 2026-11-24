@@ -5,7 +5,7 @@ import Prelude
 import Bubbles.Table as Table
 import Bubbletea.Key (KeyCode(..), key)
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Test
+import Test.Testing as Test
 import Data.Identity (Identity(..))
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)

@@ -4,7 +4,7 @@ import Prelude
 
 import Bubbles.Help as Help
 import Bubbletea as Tea
-import Bubbletea.Hooks (Component, get, modify, quit, render, runComponent, set, useEvent, useResize, useState)
+import Bubbletea.Hooks (Component, component, get, modify, quit, render, runComponent, set, useEvent, useResize, useState)
 import Bubbletea.Key (Binding, binding, matches)
 import Bubbletea (Event(..))
 import Data.Array (find)
@@ -14,8 +14,8 @@ import Effect (Effect)
 main :: Effect Unit
 main = runComponent app
 
-app :: Component
-app = do
+app :: Component Unit Void
+app = component \_ -> do
   help <- Help.useHelp identity
   lastKey <- useState "nothing yet"
   useResize \size -> modify help (Help.setWidth size.width)

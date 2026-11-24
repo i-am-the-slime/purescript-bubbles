@@ -6,7 +6,7 @@ import Bubbles.Spinner as Spinner
 import Bubbletea as Tea
 import Bubbletea.Hooks (get, modify, render, useEffect, useState)
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Testing
+import Test.Testing as Testing
 import Data.Array (length, nub, snoc)
 import Data.String (Pattern(..), contains)
 import Data.Time.Duration (Milliseconds(..))

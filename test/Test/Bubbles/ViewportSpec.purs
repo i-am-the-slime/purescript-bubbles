@@ -10,7 +10,7 @@ import Bubbletea.Hooks (get, render)
 import Bubbletea.Key (Key, KeyCode(..), key)
 import Bubbletea.Key as Key
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Testing
+import Test.Testing as Testing
 import Data.Array (foldl, range)
 import Data.String (Pattern(..), contains, joinWith)
 import Data.Tuple (fst)

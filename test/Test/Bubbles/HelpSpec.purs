@@ -7,7 +7,7 @@ import Bubbletea as Tea
 import Bubbletea.Hooks (get, modify, render, useKey)
 import Bubbletea.Key (KeyCode(..), binding)
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Testing
+import Test.Testing as Testing
 import Data.String (Pattern(..), contains)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual, shouldSatisfy)

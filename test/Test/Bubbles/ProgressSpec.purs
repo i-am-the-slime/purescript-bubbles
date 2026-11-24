@@ -7,7 +7,7 @@ import Bubbletea as Tea
 import Bubbletea.Hooks (command, get, render, set, useKey)
 import Bubbletea.Key (KeyCode(..))
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Testing
+import Test.Testing as Testing
 import Data.String (Pattern(..), contains)
 import Data.Time.Duration (Milliseconds(..))
 import Data.Tuple (fst)

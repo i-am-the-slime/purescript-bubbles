@@ -49,8 +49,8 @@ and it picks them out itself.
 Every component has a hook that does that for you:
 
 ```purescript
-app :: Component
-app = do
+app :: Component Unit Void
+app = component \_ -> do
   stopwatch <- Stopwatch.useStopwatch _ { interval = Milliseconds 100.0 }
   useKey [ Char 's' ] (get stopwatch >>= Stopwatch.toggle >>> command)
   useKey [ Char 'r' ] (get stopwatch >>= Stopwatch.reset >>> command)

@@ -9,7 +9,7 @@ import Bubbletea as Tea
 import Bubbletea.Hooks (get, render)
 import Bubbletea.Key (Key, KeyCode(..), key)
 import Bubbletea.Testing (Step(..))
-import Bubbletea.Testing as Testing
+import Test.Testing as Testing
 import Data.Array (foldl)
 import Data.String (Pattern(..), contains)
 import Data.String.CodeUnits (toCharArray)
