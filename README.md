@@ -1,8 +1,8 @@
 # purescript-bubbles
 
 The [Bubbles](https://github.com/charmbracelet/bubbles) components for
-[purescript-bubbletea](../purescript-bubbletea): text fields, lists, tables, spinners and more. For
-PureScript compiled to Go with [Iris](https://github.com/i-am-the-slime/purescript-analyzer/tree/iris-go).
+[purescript-bubbletea](https://github.com/i-am-the-slime/purescript-bubbletea): text fields, lists, tables, spinners and more. For
+PureScript compiled to Go with [googoo](https://github.com/i-am-the-slime/iris-go-backend).
 
 ```purescript
 type Model = { input :: TextInput, submitted :: String }
@@ -43,6 +43,44 @@ Every component works like this. `new` takes a function that changes the default
 what's different. In `update`, hand the component the events you don't handle yourself and pass on
 the command it gives you back. Its own messages, like a cursor's blink, come back as `Native` events,
 and it picks them out itself.
+
+## Getting it
+
+Take the [Go package set](https://github.com/rowtype-yoga/purescript-go-package-sets) and add
+Bubbles, Bubble Tea and Lip Gloss from GitHub:
+
+```yaml
+package:
+  name: my-app
+  dependencies:
+    - bubbles
+    - bubbletea
+    - effect
+    - prelude
+    - tuples
+workspace:
+  packageSet:
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261126/packages.json
+  extraPackages:
+    bubbles:
+      git: https://github.com/i-am-the-slime/purescript-bubbles.git
+      ref: v0.1.0
+    bubbletea:
+      git: https://github.com/i-am-the-slime/purescript-bubbletea.git
+      ref: v0.2.0
+    lipgloss:
+      git: https://github.com/i-am-the-slime/purescript-lipgloss.git
+      ref: v0.1.0
+```
+
+Put the example above in `src/Main.purs` (with `module Main where` and the imports from
+[examples/src/TextInput.purs](examples/src/TextInput.purs)) and run it:
+
+```bash
+googoo run --go
+```
+
+You need googoo 0.1.18-go.3 or newer and Go 1.27.
 
 ## As hooks
 
@@ -91,9 +129,10 @@ there might be nothing, like `List.selectedItem` or `FilePicker.path`.
 
 ```bash
 cd examples
-./run.sh TextInput     # also: Textarea, Viewport, List, Table, FilePicker, Spinner,
-                       #       Progress, Stopwatch, Timer, Paginator, Help
-./test.sh              # drives every example headless
+googoo run --go -p bubbles-examples --main TextInput   # also: Textarea, Viewport, List, Table,
+                                                       # FilePicker, Spinner, Progress, Stopwatch,
+                                                       # Timer, Paginator, Help
+googoo run --go -p bubbles-examples --main Test.Main   # drives every example headless
 ```
 
 ## Changes from the old bindings
@@ -107,5 +146,8 @@ cd examples
 
 ## Go only
 
-There are no `.js` files: this package only works with Iris's Go backend. Run `./test.sh` for the
-specs.
+There are no `.js` files: this package only works with googoo's Go backend. The specs:
+
+```bash
+googoo run --go -p bubbles --main Test.Main
+```
