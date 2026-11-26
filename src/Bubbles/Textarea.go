@@ -7,14 +7,14 @@ import (
 
 type Textarea = textarea.Model
 
-func NewImpl(placeholder, prompt string, width, height, charLimit int32, showLineNumbers, focused bool) textarea.Model {
+func NewImpl(placeholder, prompt string, width, height, charLimit int, showLineNumbers, focused bool) textarea.Model {
 	t := textarea.New()
 	t.Placeholder = placeholder
 	t.Prompt = prompt
-	t.CharLimit = int(charLimit)
+	t.CharLimit = charLimit
 	t.ShowLineNumbers = showLineNumbers
-	t.SetWidth(int(width))
-	t.SetHeight(int(height))
+	t.SetWidth(width)
+	t.SetHeight(height)
 	if focused {
 		t.Focus()
 	}
@@ -57,25 +57,25 @@ func FocusImpl(t textarea.Model) Stepped {
 	return Stepped{Model: t, Cmd: cmd}
 }
 
-func LineImpl(t textarea.Model) int32      { return int32(t.Line()) }
-func ColumnImpl(t textarea.Model) int32    { return int32(t.Column()) }
-func LineCountImpl(t textarea.Model) int32 { return int32(t.LineCount()) }
-func LengthImpl(t textarea.Model) int32    { return int32(t.Length()) }
-func WidthImpl(t textarea.Model) int32     { return int32(t.Width()) }
-func HeightImpl(t textarea.Model) int32    { return int32(t.Height()) }
+func LineImpl(t textarea.Model) int      { return t.Line() }
+func ColumnImpl(t textarea.Model) int    { return t.Column() }
+func LineCountImpl(t textarea.Model) int { return t.LineCount() }
+func LengthImpl(t textarea.Model) int    { return t.Length() }
+func WidthImpl(t textarea.Model) int     { return t.Width() }
+func HeightImpl(t textarea.Model) int    { return t.Height() }
 
-func SetCursorColumnImpl(column int32, t textarea.Model) textarea.Model {
-	t.SetCursorColumn(int(column))
+func SetCursorColumnImpl(column int, t textarea.Model) textarea.Model {
+	t.SetCursorColumn(column)
 	return t
 }
 
-func SetWidthImpl(width int32, t textarea.Model) textarea.Model {
-	t.SetWidth(int(width))
+func SetWidthImpl(width int, t textarea.Model) textarea.Model {
+	t.SetWidth(width)
 	return t
 }
 
-func SetHeightImpl(height int32, t textarea.Model) textarea.Model {
-	t.SetHeight(int(height))
+func SetHeightImpl(height int, t textarea.Model) textarea.Model {
+	t.SetHeight(height)
 	return t
 }
 

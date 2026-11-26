@@ -21,13 +21,13 @@ func toItems(titles, descriptions []string) []list.Item {
 	return out
 }
 
-func NewImpl(titles, descriptions []string, title string, width, height int32, showDescription, filtering, showTitle, showStatusBar, showPagination, showHelp, quitKeys bool) list.Model {
+func NewImpl(titles, descriptions []string, title string, width, height int, showDescription, filtering, showTitle, showStatusBar, showPagination, showHelp, quitKeys bool) list.Model {
 	delegate := list.NewDefaultDelegate()
 	delegate.ShowDescription = showDescription
 	if !showDescription {
 		delegate.SetSpacing(0)
 	}
-	l := list.New(toItems(titles, descriptions), delegate, int(width), int(height))
+	l := list.New(toItems(titles, descriptions), delegate, width, height)
 	l.Title = title
 	l.SetFilteringEnabled(filtering)
 	l.SetShowTitle(showTitle)
@@ -63,10 +63,10 @@ func SelectedItemImpl[R any](nothing R, just func(string) func(string) R, l list
 	return just(selected.title)(selected.description)
 }
 
-func IndexImpl(l list.Model) int32 { return int32(l.GlobalIndex()) }
+func IndexImpl(l list.Model) int { return l.GlobalIndex() }
 
-func SelectImpl(index int32, l list.Model) list.Model {
-	l.Select(int(index))
+func SelectImpl(index int, l list.Model) list.Model {
+	l.Select(index)
 	return l
 }
 
@@ -120,13 +120,13 @@ func SetItemsImpl(titles, descriptions []string, l list.Model) Stepped {
 	return Stepped{Model: l, Cmd: cmd}
 }
 
-func InsertItemImpl(index int32, title, description string, l list.Model) Stepped {
-	cmd := l.InsertItem(int(index), item{title, description})
+func InsertItemImpl(index int, title, description string, l list.Model) Stepped {
+	cmd := l.InsertItem(index, item{title, description})
 	return Stepped{Model: l, Cmd: cmd}
 }
 
-func RemoveItemImpl(index int32, l list.Model) list.Model {
-	l.RemoveItem(int(index))
+func RemoveItemImpl(index int, l list.Model) list.Model {
+	l.RemoveItem(index)
 	return l
 }
 
@@ -163,10 +163,10 @@ func StopSpinnerImpl(l list.Model) list.Model {
 	return l
 }
 
-func WidthImpl(l list.Model) int32  { return int32(l.Width()) }
-func HeightImpl(l list.Model) int32 { return int32(l.Height()) }
+func WidthImpl(l list.Model) int  { return l.Width() }
+func HeightImpl(l list.Model) int { return l.Height() }
 
-func SetSizeImpl(width, height int32, l list.Model) list.Model {
-	l.SetSize(int(width), int(height))
+func SetSizeImpl(width, height int, l list.Model) list.Model {
+	l.SetSize(width, height)
 	return l
 }

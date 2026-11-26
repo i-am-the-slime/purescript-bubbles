@@ -9,9 +9,9 @@ import (
 
 type Progress = progress.Model
 
-func NewImpl(width int32, colors []color.Color, scaled, showPercentage bool, full, empty string, frequency, damping float64) progress.Model {
+func NewImpl(width int, colors []color.Color, scaled, showPercentage bool, full, empty string, frequency, damping float64) progress.Model {
 	options := []progress.Option{
-		progress.WithWidth(int(width)),
+		progress.WithWidth(width),
 		progress.WithColors(colors...),
 		progress.WithScaled(scaled),
 		progress.WithFillCharacters(firstRune(full, progress.DefaultFullCharHalfBlock), firstRune(empty, progress.DefaultEmptyCharBlock)),
@@ -56,9 +56,9 @@ func SetPercentImpl(percent float64, p progress.Model) Stepped {
 
 func AnimatingImpl(p progress.Model) bool { return p.IsAnimating() }
 
-func WidthImpl(p progress.Model) int32 { return int32(p.Width()) }
+func WidthImpl(p progress.Model) int { return p.Width() }
 
-func SetWidthImpl(width int32, p progress.Model) progress.Model {
-	p.SetWidth(int(width))
+func SetWidthImpl(width int, p progress.Model) progress.Model {
+	p.SetWidth(width)
 	return p
 }

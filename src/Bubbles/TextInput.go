@@ -7,13 +7,13 @@ import (
 
 type TextInput = textinput.Model
 
-func NewImpl(placeholder, prompt string, charLimit, width int32, focused, password bool, suggestions []string) textinput.Model {
+func NewImpl(placeholder, prompt string, charLimit, width int, focused, password bool, suggestions []string) textinput.Model {
 	input := textinput.New()
 	input.Placeholder = placeholder
 	input.Prompt = prompt
-	input.CharLimit = int(charLimit)
+	input.CharLimit = charLimit
 	if width > 0 {
-		input.SetWidth(int(width))
+		input.SetWidth(width)
 	}
 	if password {
 		input.EchoMode = textinput.EchoPassword
@@ -69,10 +69,10 @@ func ResetImpl(input textinput.Model) textinput.Model {
 	return input
 }
 
-func PositionImpl(input textinput.Model) int32 { return int32(input.Position()) }
+func PositionImpl(input textinput.Model) int { return input.Position() }
 
-func SetCursorImpl(position int32, input textinput.Model) textinput.Model {
-	input.SetCursor(int(position))
+func SetCursorImpl(position int, input textinput.Model) textinput.Model {
+	input.SetCursor(position)
 	return input
 }
 

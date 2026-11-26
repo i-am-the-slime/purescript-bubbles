@@ -7,10 +7,10 @@ import (
 
 type Paginator = paginator.Model
 
-func NewImpl(perPage, totalPages, itemCount int32, dots bool, activeDot, inactiveDot string) paginator.Model {
-	p := paginator.New(paginator.WithPerPage(int(perPage)), paginator.WithTotalPages(int(totalPages)))
+func NewImpl(perPage, totalPages, itemCount int, dots bool, activeDot, inactiveDot string) paginator.Model {
+	p := paginator.New(paginator.WithPerPage(perPage), paginator.WithTotalPages(totalPages))
 	if itemCount > 0 {
-		p.SetTotalPages(int(itemCount))
+		p.SetTotalPages(itemCount)
 	}
 	if dots {
 		p.Type = paginator.Dots
@@ -35,23 +35,23 @@ func UpdateImpl(msg tea.Msg, p paginator.Model) Stepped {
 
 var ViewImpl = Paginator.View
 
-func PageImpl(p paginator.Model) int32 { return int32(p.Page) }
+func PageImpl(p paginator.Model) int { return p.Page }
 
-func SetPageImpl(page int32, p paginator.Model) paginator.Model {
-	p.Page = max(0, min(int(page), p.TotalPages-1))
+func SetPageImpl(page int, p paginator.Model) paginator.Model {
+	p.Page = max(0, min(page, p.TotalPages-1))
 	return p
 }
 
-func PerPageImpl(p paginator.Model) int32    { return int32(p.PerPage) }
-func TotalPagesImpl(p paginator.Model) int32 { return int32(p.TotalPages) }
+func PerPageImpl(p paginator.Model) int    { return p.PerPage }
+func TotalPagesImpl(p paginator.Model) int { return p.TotalPages }
 
-func SetTotalPagesImpl(pages int32, p paginator.Model) paginator.Model {
-	p.TotalPages = int(pages)
+func SetTotalPagesImpl(pages int, p paginator.Model) paginator.Model {
+	p.TotalPages = pages
 	return p
 }
 
-func SetItemCountImpl(items int32, p paginator.Model) paginator.Model {
-	p.SetTotalPages(int(items))
+func SetItemCountImpl(items int, p paginator.Model) paginator.Model {
+	p.SetTotalPages(items)
 	return p
 }
 
@@ -69,9 +69,9 @@ var OnFirstPageImpl = Paginator.OnFirstPage
 
 var OnLastPageImpl = Paginator.OnLastPage
 
-func ItemsOnPageImpl(items int32, p paginator.Model) int32 { return int32(p.ItemsOnPage(int(items))) }
+func ItemsOnPageImpl(items int, p paginator.Model) int { return p.ItemsOnPage(items) }
 
-func SliceBoundsImpl[R any](answer func(int32) func(int32) R, length int32, p paginator.Model) R {
-	start, end := p.GetSliceBounds(int(length))
-	return answer(int32(start))(int32(end))
+func SliceBoundsImpl[R any](answer func(int) func(int) R, length int, p paginator.Model) R {
+	start, end := p.GetSliceBounds(length)
+	return answer(start)(end)
 }

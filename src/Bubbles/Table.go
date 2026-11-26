@@ -14,17 +14,17 @@ var (
 	DefaultSelectedStyle = table.DefaultStyles().Selected
 )
 
-func NewImpl(titles []string, widths []int32, rows [][]string, width, height int32, focused bool, header, cell, selected lipgloss.Style) table.Model {
+func NewImpl(titles []string, widths []int, rows [][]string, width, height int, focused bool, header, cell, selected lipgloss.Style) table.Model {
 	cols := toColumns(titles, widths)
 	t := table.New(
 		table.WithColumns(cols),
 		table.WithRows(toRows(rows)),
-		table.WithHeight(int(height)),
+		table.WithHeight(height),
 		table.WithFocused(focused),
 		table.WithStyles(table.Styles{Header: header, Cell: cell, Selected: selected}),
 	)
 	if width > 0 {
-		t.SetWidth(int(width))
+		t.SetWidth(width)
 	} else {
 		t.SetWidth(fittingWidth(cols, cell))
 	}
@@ -39,10 +39,10 @@ func fittingWidth(cols []table.Column, cell lipgloss.Style) int {
 	return total
 }
 
-func toColumns(titles []string, widths []int32) []table.Column {
+func toColumns(titles []string, widths []int) []table.Column {
 	cols := make([]table.Column, len(titles))
 	for i := range titles {
-		cols[i] = table.Column{Title: titles[i], Width: int(widths[i])}
+		cols[i] = table.Column{Title: titles[i], Width: widths[i]}
 	}
 	return cols
 }
@@ -78,10 +78,10 @@ func SelectedRowImpl[R any](nothing R, just func([]string) R, t table.Model) R {
 	return just([]string(row))
 }
 
-func CursorImpl(t table.Model) int32 { return int32(t.Cursor()) }
+func CursorImpl(t table.Model) int { return t.Cursor() }
 
-func SetCursorImpl(n int32, t table.Model) table.Model {
-	t.SetCursor(int(n))
+func SetCursorImpl(n int, t table.Model) table.Model {
+	t.SetCursor(n)
 	return t
 }
 
@@ -108,16 +108,16 @@ func ColumnTitlesImpl(t table.Model) []string {
 	return out
 }
 
-func ColumnWidthsImpl(t table.Model) []int32 {
+func ColumnWidthsImpl(t table.Model) []int {
 	cols := t.Columns()
-	out := make([]int32, len(cols))
+	out := make([]int, len(cols))
 	for i, c := range cols {
-		out[i] = int32(c.Width)
+		out[i] = c.Width
 	}
 	return out
 }
 
-func SetColumnsImpl(titles []string, widths []int32, t table.Model) table.Model {
+func SetColumnsImpl(titles []string, widths []int, t table.Model) table.Model {
 	t.SetColumns(toColumns(titles, widths))
 	return t
 }
@@ -134,13 +134,13 @@ func BlurImpl(t table.Model) table.Model {
 	return t
 }
 
-func MoveUpImpl(n int32, t table.Model) table.Model {
-	t.MoveUp(int(n))
+func MoveUpImpl(n int, t table.Model) table.Model {
+	t.MoveUp(n)
 	return t
 }
 
-func MoveDownImpl(n int32, t table.Model) table.Model {
-	t.MoveDown(int(n))
+func MoveDownImpl(n int, t table.Model) table.Model {
+	t.MoveDown(n)
 	return t
 }
 
@@ -154,16 +154,16 @@ func GotoBottomImpl(t table.Model) table.Model {
 	return t
 }
 
-func WidthImpl(t table.Model) int32 { return int32(t.Width()) }
+func WidthImpl(t table.Model) int { return t.Width() }
 
-func SetWidthImpl(width int32, t table.Model) table.Model {
-	t.SetWidth(int(width))
+func SetWidthImpl(width int, t table.Model) table.Model {
+	t.SetWidth(width)
 	return t
 }
 
-func HeightImpl(t table.Model) int32 { return int32(t.Height()) }
+func HeightImpl(t table.Model) int { return t.Height() }
 
-func SetHeightImpl(height int32, t table.Model) table.Model {
-	t.SetHeight(int(height))
+func SetHeightImpl(height int, t table.Model) table.Model {
+	t.SetHeight(height)
 	return t
 }

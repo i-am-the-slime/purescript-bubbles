@@ -7,8 +7,8 @@ import (
 
 type Viewport = viewport.Model
 
-func NewImpl(width, height int32, content string, softWrap, mouseWheel bool) viewport.Model {
-	v := viewport.New(viewport.WithWidth(int(width)), viewport.WithHeight(int(height)))
+func NewImpl(width, height int, content string, softWrap, mouseWheel bool) viewport.Model {
+	v := viewport.New(viewport.WithWidth(width), viewport.WithHeight(height))
 	v.SoftWrap = softWrap
 	v.MouseWheelEnabled = mouseWheel
 	v.SetContent(content)
@@ -37,50 +37,50 @@ func SetContentImpl(content string, v viewport.Model) viewport.Model {
 	return v
 }
 
-func WidthImpl(v viewport.Model) int32  { return int32(v.Width()) }
-func HeightImpl(v viewport.Model) int32 { return int32(v.Height()) }
+func WidthImpl(v viewport.Model) int  { return v.Width() }
+func HeightImpl(v viewport.Model) int { return v.Height() }
 
-func SetWidthImpl(width int32, v viewport.Model) viewport.Model {
-	v.SetWidth(int(width))
+func SetWidthImpl(width int, v viewport.Model) viewport.Model {
+	v.SetWidth(width)
 	return v
 }
 
-func SetHeightImpl(height int32, v viewport.Model) viewport.Model {
-	v.SetHeight(int(height))
+func SetHeightImpl(height int, v viewport.Model) viewport.Model {
+	v.SetHeight(height)
 	return v
 }
 
-func YOffsetImpl(v viewport.Model) int32 { return int32(v.YOffset()) }
+func YOffsetImpl(v viewport.Model) int { return v.YOffset() }
 
-func SetYOffsetImpl(offset int32, v viewport.Model) viewport.Model {
-	v.SetYOffset(int(offset))
+func SetYOffsetImpl(offset int, v viewport.Model) viewport.Model {
+	v.SetYOffset(offset)
 	return v
 }
 
-func XOffsetImpl(v viewport.Model) int32 { return int32(v.XOffset()) }
+func XOffsetImpl(v viewport.Model) int { return v.XOffset() }
 
-func SetXOffsetImpl(offset int32, v viewport.Model) viewport.Model {
-	v.SetXOffset(int(offset))
+func SetXOffsetImpl(offset int, v viewport.Model) viewport.Model {
+	v.SetXOffset(offset)
 	return v
 }
 
-func ScrollUpImpl(n int32, v viewport.Model) viewport.Model {
-	v.ScrollUp(int(n))
+func ScrollUpImpl(n int, v viewport.Model) viewport.Model {
+	v.ScrollUp(n)
 	return v
 }
 
-func ScrollDownImpl(n int32, v viewport.Model) viewport.Model {
-	v.ScrollDown(int(n))
+func ScrollDownImpl(n int, v viewport.Model) viewport.Model {
+	v.ScrollDown(n)
 	return v
 }
 
-func ScrollLeftImpl(n int32, v viewport.Model) viewport.Model {
-	v.ScrollLeft(int(n))
+func ScrollLeftImpl(n int, v viewport.Model) viewport.Model {
+	v.ScrollLeft(n)
 	return v
 }
 
-func ScrollRightImpl(n int32, v viewport.Model) viewport.Model {
-	v.ScrollRight(int(n))
+func ScrollRightImpl(n int, v viewport.Model) viewport.Model {
+	v.ScrollRight(n)
 	return v
 }
 
@@ -120,5 +120,5 @@ var AtBottomImpl = Viewport.AtBottom
 
 var ScrollPercentImpl = Viewport.ScrollPercent
 
-func TotalLineCountImpl(v viewport.Model) int32   { return int32(v.TotalLineCount()) }
-func VisibleLineCountImpl(v viewport.Model) int32 { return int32(v.VisibleLineCount()) }
+func TotalLineCountImpl(v viewport.Model) int   { return v.TotalLineCount() }
+func VisibleLineCountImpl(v viewport.Model) int { return v.VisibleLineCount() }

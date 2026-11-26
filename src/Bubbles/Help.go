@@ -8,9 +8,9 @@ import (
 
 type Help = help.Model
 
-func NewImpl(width int32, showAll bool, shortSeparator, fullSeparator, ellipsis string) help.Model {
+func NewImpl(width int, showAll bool, shortSeparator, fullSeparator, ellipsis string) help.Model {
 	h := help.New()
-	h.SetWidth(int(width))
+	h.SetWidth(width)
 	h.ShowAll = showAll
 	h.ShortSeparator = shortSeparator
 	h.FullSeparator = fullSeparator
@@ -58,9 +58,9 @@ func SetShowAllImpl(showAll bool, h help.Model) help.Model {
 	return h
 }
 
-func WidthImpl(h help.Model) int32 { return int32(h.Width()) }
+func WidthImpl(h help.Model) int { return h.Width() }
 
-func SetWidthImpl(width int32, h help.Model) help.Model {
-	h.SetWidth(int(width))
+func SetWidthImpl(width int, h help.Model) help.Model {
+	h.SetWidth(width)
 	return h
 }

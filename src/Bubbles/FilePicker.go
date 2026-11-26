@@ -9,7 +9,7 @@ import (
 
 type FilePicker = filepicker.Model
 
-func NewImpl(currentDirectory string, allowedTypes []string, fileAllowed, dirAllowed, showHidden, showPermissions, showSize bool, height int32, cursor string) filepicker.Model {
+func NewImpl(currentDirectory string, allowedTypes []string, fileAllowed, dirAllowed, showHidden, showPermissions, showSize bool, height int, cursor string) filepicker.Model {
 	p := filepicker.New()
 	p.CurrentDirectory = currentDirectory
 	p.AllowedTypes = allowedTypes
@@ -21,7 +21,7 @@ func NewImpl(currentDirectory string, allowedTypes []string, fileAllowed, dirAll
 	p.Cursor = cursor
 	if height > 0 {
 		p.AutoHeight = false
-		p.SetHeight(int(height))
+		p.SetHeight(height)
 	}
 	return p
 }
@@ -86,10 +86,10 @@ func CurrentDirectoryImpl(p filepicker.Model) string { return p.CurrentDirectory
 
 var HighlightedPathImpl = FilePicker.HighlightedPath
 
-func HeightImpl(p filepicker.Model) int32 { return int32(p.Height()) }
+func HeightImpl(p filepicker.Model) int { return p.Height() }
 
-func SetHeightImpl(height int32, p filepicker.Model) filepicker.Model {
+func SetHeightImpl(height int, p filepicker.Model) filepicker.Model {
 	p.AutoHeight = false
-	p.SetHeight(int(height))
+	p.SetHeight(height)
 	return p
 }
